@@ -1,17 +1,13 @@
-## Drive Bridge 2.0
+## Drive Bridge 2.1 — الديزاين الجديد
 
-أول إصدار من Drive Bridge كأبلكيشن مستقل.
-
-- **Android Auto** على شاشة العربية (CarbitLink / EasyConnection / QDLink)، بكابل أو من غير كابل.
-- **تنبيهات الطريق في مصر من غير نت:** حد السرعة، الرادارات، المطبات، أقرب بنزينة.
-- **OBD:** قراءات لايف ورسم بياني، أكواد الأعطال بالعربي، وكارت فحص العربية.
-- **المشاوير:** تقييم السواقة، رسوم يومي/أسبوعي/شهري، والتكلفة.
-- **الصيانة:** غيار الزيت، الصيانة الجاية وتكلفتها، ومواعيد الرخصة والتأمين والفحص والغسيل.
-- **مسح الرخصة**، مواعيد الصلاة، كشف الحادثة، تذكير الاستراحة.
-- **💾 تصدير واستيراد البيانات:** لو كنت بتستخدم النسخة القديمة، صدّر بياناتك منها واستوردها هنا من الإعدادات ← الصيانة.
+- **الشاشة الرئيسية:** كارت بشكل رخصة عربيتك، وكارت الحالة بصورة العربية، وكروت المشاوير والزيت والمواعيد وفحص العربية.
+- **أول مرة:** "📷 صوّر رخصة عربيتك" يفتح التصوير على طول.
+- **شريط تحت** للرئيسية والمشاوير والصيانة وOBD.
+- **صفحة عربيتي:** الرخصة، الصورة، البيانات، المواعيد بضغطة للتجديد، وسعر البنزين.
+- **الصيانة:** رسومات قطع الغيار، وشريط تقدّم للزيت.
 
 ---
 
-## Drive Bridge 2.0
+## Drive Bridge 2.1 — new design
 
-The first release of Drive Bridge as its own app: Android Auto on CarbitLink/QDLink car screens, offline Egypt road alerts, OBD readings with a car check, trips with a driver score and charts, a maintenance log, car reminders, licence scan, prayer times, crash detection and data export/import.
+New home with a licence-style car card and a status card, a bottom bar (Home, Trips, Service, OBD), a My car screen, part pictures in the maintenance log and an oil progress bar. First run offers to scan the licence.
