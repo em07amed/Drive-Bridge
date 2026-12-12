@@ -382,11 +382,15 @@ class SettingsActivity : AppCompatActivity() {
                 findPreference<Preference>("license_scan")?.let { p -> scrollToPreference(p) }
                 startLicenceScan()
             }
-            findPreference<androidx.preference.ListPreference>("app_language")?.setOnPreferenceChangeListener { _, v ->
-                // Saved first, then applied: the activity is recreated in the new language.
-                androidx.preference.PreferenceManager.getDefaultSharedPreferences(requireContext()).edit().putString("app_language", v as String).commit()
-                AppSettings.applyLanguage(requireContext())
-                true
+            findPreference<androidx.preference.ListPreference>("app_language")?.let { lang ->
+                // Shows the language the app is really in; not stored, the app's locale is.
+                lang.isPersistent = false
+                lang.value = AppSettings.appLanguage(requireContext())
+                lang.setOnPreferenceChangeListener { _, v ->
+                    // The activity is recreated in the new language.
+                    AppSettings.setAppLanguage(requireContext(), v as String)
+                    true
+                }
             }
             findPreference<Preference>("obd_codes")?.setOnPreferenceClickListener { showCodes(); true }
             findPreference<Preference>("service_log")?.setOnPreferenceClickListener {

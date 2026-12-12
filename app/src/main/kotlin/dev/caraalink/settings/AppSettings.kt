@@ -340,17 +340,38 @@ object AppSettings {
         prefs(context).edit().putString("obd_displacement", String.format(java.util.Locale.US, "%.3f", litres)).apply()
     }
 
-    /** "ar" (the default), "en", or "system" for the phone's language. */
-    fun appLanguage(context: Context): String = prefs(context).getString("app_language", "ar") ?: "ar"
+    /**
+     * "system" (the default: the phone's language), "ar" or "en". Read from the app's actual locale,
+     * so the setting always shows what the app is in, even after a change from Android's own
+     * "App languages" screen.
+     */
+    fun appLanguage(context: Context): String {
+        val cur = androidx.appcompat.app.AppCompatDelegate.getApplicationLocales()
+        if (cur.isEmpty) return "system"
+        return when (cur[0]?.language) { "ar" -> "ar"; "en" -> "en"; else -> "system" }
+    }
 
-    /** Puts the app in its chosen language; a no-op when it already is. */
-    fun applyLanguage(context: Context) {
-        val want = when (val tag = appLanguage(context)) {
-            "system" -> androidx.core.os.LocaleListCompat.getEmptyLocaleList()
-            else -> androidx.core.os.LocaleListCompat.forLanguageTags(tag)
+    /** Puts the app in [tag] ("system", "ar" or "en"); a no-op when it already is. */
+    fun setAppLanguage(context: Context, tag: String) {
+        val want = when (tag) {
+            "ar", "en" -> androidx.core.os.LocaleListCompat.forLanguageTags(tag)
+            else -> androidx.core.os.LocaleListCompat.getEmptyLocaleList()
         }
         if (androidx.appcompat.app.AppCompatDelegate.getApplicationLocales().toLanguageTags() != want.toLanguageTags()) {
             androidx.appcompat.app.AppCompatDelegate.setApplicationLocales(want)
+        }
+    }
+
+    /**
+     * At start-up. Older versions forced Arabic by default; once, every install moves to the
+     * phone's language, which the driver can change in settings. After that the app's locale
+     * (kept by AppCompat / Android) is the only source of truth.
+     */
+    fun applyLanguage(context: Context) {
+        val p = prefs(context)
+        if (!p.getBoolean("lang_follow_phone_v1", false)) {
+            p.edit().remove("app_language").putBoolean("lang_follow_phone_v1", true).apply()
+            setAppLanguage(context, "system")
         }
     }
 
