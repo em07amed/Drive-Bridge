@@ -1,0 +1,351 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <ListPreference
+        android:key="app_language"
+        android:icon="@null"
+        android:title="@string/app_language_title"
+        android:entries="@array/app_language_entries"
+        android:entryValues="@array/app_language_values"
+        android:defaultValue="ar"
+        app:useSimpleSummaryProvider="true" />
+
+    <PreferenceCategory android:title="@string/pref_t0">
+        <ListPreference
+            android:key="car_orientation"
+            android:title="@string/pref_t1"
+            android:summary="@string/pref_t2"
+            android:entries="@array/car_orientation_entries"
+            android:entryValues="@array/car_orientation_values"
+            android:defaultValue="auto" />
+        <ListPreference
+            android:key="video_resolution_mode"
+            android:title="@string/pref_t3"
+            android:summary="@string/pref_t4"
+            android:entries="@array/resolution_mode_entries"
+            android:entryValues="@array/resolution_mode_values"
+            android:defaultValue="auto" />
+        <EditTextPreference
+            android:key="video_resolution_custom_width"
+            android:title="@string/pref_t5"
+            android:inputType="number" />
+        <EditTextPreference
+            android:key="video_resolution_custom_height"
+            android:title="@string/pref_t6"
+            android:inputType="number" />
+        <ListPreference
+            android:key="video_frame_rate"
+            android:title="@string/pref_t7"
+            android:entries="@array/frame_rate_entries"
+            android:entryValues="@array/frame_rate_values"
+            android:defaultValue="30" />
+        <EditTextPreference
+            android:key="video_bitrate_kbps"
+            android:title="@string/pref_t8"
+            android:inputType="number"
+            android:defaultValue="6000" />
+        <SwitchPreferenceCompat
+            android:key="video_dpi_auto"
+            android:title="@string/pref_t9"
+            android:summary="@string/pref_t10"
+            android:defaultValue="true" />
+        <EditTextPreference
+            android:key="video_dpi_manual"
+            android:title="@string/pref_t11"
+            android:summary="@string/pref_t12"
+            android:inputType="number"
+            android:defaultValue="160" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/pref_t13">
+        <ListPreference
+            android:key="audio_sample_rate"
+            android:title="@string/pref_t14"
+            android:entries="@array/sample_rate_entries"
+            android:entryValues="@array/sample_rate_values"
+            android:defaultValue="48000" />
+        <SwitchPreferenceCompat
+            android:key="audio_stereo"
+            android:title="@string/pref_t15"
+            android:defaultValue="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/pref_t16">
+        <Preference
+            android:key="car_profiles"
+            android:title="@string/pref_t17"
+            android:summary="@string/pref_t18" />
+        <SwitchPreferenceCompat
+            android:key="video_downscale_720p"
+            android:title="@string/pref_t19"
+            android:summary="@string/pref_t20"
+            android:defaultValue="true" />
+        <ListPreference
+            android:key="aa_fill_mode"
+            android:title="@string/pref_t21"
+            android:summary="@string/pref_t22"
+            android:entries="@array/aa_fill_mode_entries"
+            android:entryValues="@array/aa_fill_mode_values"
+            android:defaultValue="fit" />
+        <ListPreference
+            android:key="aa_audio_route"
+            android:title="@string/pref_t23"
+            android:summary="@string/pref_t24"
+            android:entries="@array/aa_audio_route_entries"
+            android:entryValues="@array/aa_audio_route_values"
+            android:defaultValue="phone_direct" />
+        <SwitchPreferenceCompat
+            android:key="aa_auto_crop"
+            android:title="@string/pref_t25"
+            android:summary="@string/pref_t26"
+            android:defaultValue="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/pref_t27">
+        <SwitchPreferenceCompat
+            android:key="auto_reconnect_usb"
+            android:title="@string/pref_t28"
+            android:summary="@string/pref_t29"
+            android:defaultValue="true" />
+        <ListPreference
+            android:key="usb_role_override"
+            android:title="@string/pref_t30"
+            android:summary="@string/pref_t31"
+            android:entries="@array/usb_role_entries"
+            android:entryValues="@array/usb_role_values"
+            android:defaultValue="auto" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/road_category">
+        <Preference
+            android:key="road_pack"
+            android:title="@string/road_pack_title" />
+        <SwitchPreferenceCompat
+            android:key="road_speed_alerts"
+            android:title="@string/road_speed_alerts_title"
+            android:summary="@string/road_speed_alerts_summary"
+            android:defaultValue="true" />
+        <SwitchPreferenceCompat
+            android:key="road_use_osm_limit"
+            android:title="@string/road_use_osm_limit_title"
+            android:summary="@string/road_use_osm_limit_summary"
+            android:defaultValue="true" />
+        <ListPreference
+            android:key="road_manual_limit"
+            android:title="@string/road_manual_limit_title"
+            android:entries="@array/road_manual_limit_entries"
+            android:entryValues="@array/road_manual_limit_values"
+            android:defaultValue="0"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            android:key="road_tolerance"
+            android:title="@string/road_tolerance_title"
+            android:entries="@array/road_tolerance_entries"
+            android:entryValues="@array/road_tolerance_values"
+            android:defaultValue="5"
+            app:useSimpleSummaryProvider="true" />
+        <SwitchPreferenceCompat
+            android:key="road_camera_alerts"
+            android:title="@string/road_camera_alerts_title"
+            android:summary="@string/road_camera_alerts_summary"
+            android:defaultValue="true" />
+        <SwitchPreferenceCompat
+            android:key="road_trip_summary"
+            android:title="@string/road_trip_summary_title"
+            android:summary="@string/road_trip_summary_summary"
+            android:defaultValue="true" />
+        <SwitchPreferenceCompat
+            android:key="crash_detect"
+            android:title="@string/crash_title"
+            android:summary="@string/crash_summary"
+            android:defaultValue="false" />
+        <EditTextPreference
+            android:key="crash_contact"
+            android:dependency="crash_detect"
+            android:title="@string/crash_contact_title" />
+        <Preference
+            android:key="crash_test"
+            android:dependency="crash_detect"
+            android:title="@string/crash_test_title"
+            android:summary="@string/crash_test_summary" />
+        <SwitchPreferenceCompat
+            android:key="rest_reminder"
+            android:title="@string/rest_title"
+            android:summary="@string/rest_summary"
+            android:defaultValue="true" />
+        <SwitchPreferenceCompat
+            android:key="prayer_on_screen"
+            android:title="@string/prayer_on_screen_title"
+            android:summary="@string/prayer_on_screen_summary"
+            android:defaultValue="true" />
+        <SwitchPreferenceCompat
+            android:key="prayer_reminder"
+            android:title="@string/prayer_reminder_title"
+            android:summary="@string/prayer_reminder_summary"
+            android:defaultValue="true" />
+        <Preference
+            android:key="road_parking"
+            android:title="@string/road_parking_title" />
+        <SwitchPreferenceCompat
+            android:key="road_bump_alerts"
+            android:title="@string/road_bump_alerts_title"
+            android:summary="@string/road_bump_alerts_summary"
+            android:defaultValue="true" />
+        <ListPreference
+            android:key="road_alert_sound"
+            android:title="@string/road_alert_sound_title"
+            android:entries="@array/road_sound_entries"
+            android:entryValues="@array/road_sound_values"
+            android:defaultValue="voice"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            android:key="road_voice_language"
+            android:title="@string/road_voice_language_title"
+            android:entries="@array/road_voice_language_entries"
+            android:entryValues="@array/road_voice_language_values"
+            android:defaultValue="ar"
+            app:useSimpleSummaryProvider="true" />
+        <SwitchPreferenceCompat
+            android:key="road_report_parked"
+            android:title="@string/road_report_parked_title"
+            android:summary="@string/road_report_parked_summary"
+            android:defaultValue="true" />
+        <SwitchPreferenceCompat
+            android:key="road_show_weather"
+            android:title="@string/road_show_weather_title"
+            android:summary="@string/road_show_weather_summary"
+            android:defaultValue="true" />
+        <SwitchPreferenceCompat
+            android:key="road_overlay"
+            android:title="@string/road_overlay_title"
+            android:summary="@string/road_overlay_summary"
+            android:defaultValue="true" />
+        <ListPreference
+            android:key="road_overlay_corner"
+            android:title="@string/road_overlay_corner_title"
+            android:entries="@array/road_corner_entries"
+            android:entryValues="@array/road_corner_values"
+            android:defaultValue="top_right"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/obd_category">
+        <SwitchPreferenceCompat
+            android:key="obd_enabled"
+            android:title="@string/obd_enabled_title"
+            android:summary="@string/obd_enabled_summary"
+            android:defaultValue="false" />
+        <ListPreference
+            android:key="obd_device"
+            android:dependency="obd_enabled"
+            android:title="@string/obd_device_title" />
+        <EditTextPreference
+            android:key="obd_displacement"
+            android:dependency="obd_enabled"
+            android:title="@string/obd_displacement_title"
+            android:summary="@string/obd_displacement_summary"
+            android:defaultValue="1.332" />
+        <Preference
+            android:key="obd_live"
+            android:dependency="obd_enabled"
+            android:title="@string/obd_live_title"
+            android:summary="@string/obd_live_summary" />
+        <Preference
+            android:key="obd_codes"
+            android:dependency="obd_enabled"
+            android:title="@string/obd_codes_title" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/service_category">
+        <Preference
+            android:key="backup_export"
+            android:title="@string/backup_export_title"
+            android:summary="@string/backup_export_summary" />
+        <Preference
+            android:key="backup_import"
+            android:title="@string/backup_import_title"
+            android:summary="@string/backup_import_summary" />
+        <Preference
+            android:key="trips_history"
+            android:title="@string/trips_title"
+            android:summary="@string/trips_summary" />
+        <EditTextPreference
+            android:key="fuel_price"
+            android:title="@string/fuel_price_title"
+            android:summary="@string/fuel_price_summary"
+            android:defaultValue="26.5" />
+        <EditTextPreference
+            android:key="service_odometer"
+            android:title="@string/service_odometer_title"
+            android:summary="@string/service_odometer_summary" />
+        <EditTextPreference
+            android:key="service_last_oil"
+            android:title="@string/service_last_oil_title" />
+        <EditTextPreference
+            android:key="service_oil_interval"
+            android:title="@string/service_oil_interval_title"
+            android:defaultValue="10000" />
+        <Preference
+            android:key="service_oil_done"
+            android:title="@string/service_oil_done_title" />
+        <Preference
+            android:key="service_log"
+            android:title="@string/svc_title"
+            android:summary="@string/svc_summary" />
+        <Preference
+            android:key="license_scan"
+            android:title="@string/license_scan_title"
+            android:summary="@string/license_scan_summary" />
+        <EditTextPreference
+            android:key="gemini_key"
+            android:title="@string/gemini_key_title"
+            android:summary="@string/gemini_key_summary" />
+        <Preference
+            android:key="remind_license"
+            android:title="@string/car_date_license" />
+        <Preference
+            android:key="remind_insurance"
+            android:title="@string/car_date_insurance" />
+        <Preference
+            android:key="remind_inspection"
+            android:title="@string/car_date_inspection" />
+        <Preference
+            android:key="remind_wash"
+            android:title="@string/car_date_wash" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/pref_t32">
+        <SwitchPreferenceCompat
+            android:key="update_auto_check"
+            android:title="@string/pref_t33"
+            android:summary="@string/pref_t34"
+            android:defaultValue="true" />
+        <Preference
+            android:key="check_for_updates_now"
+            android:title="@string/pref_t35" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/pref_t36">
+        <SwitchPreferenceCompat
+            android:key="debug_verbose_logging"
+            android:title="@string/pref_t37"
+            android:summary="@string/pref_t38"
+            android:defaultValue="false" />
+        <SwitchPreferenceCompat
+            android:key="debug_overlay"
+            android:title="@string/pref_t39"
+            android:summary="@string/pref_t40"
+            android:defaultValue="false" />
+        <SwitchPreferenceCompat
+            android:key="auto_save_crash_log"
+            android:title="@string/pref_t41"
+            android:summary="@string/pref_t42"
+            android:defaultValue="true" />
+        <Preference
+            android:key="developer_tools"
+            android:title="@string/pref_t43"
+            android:summary="@string/pref_t44" />
+    </PreferenceCategory>
+
+</androidx.preference.PreferenceScreen>

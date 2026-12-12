@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<osm version="0.6" generator="test">
+  <node id="1" lat="31.0400" lon="31.3700" version="1"/>
+  <node id="2" lat="31.0400" lon="31.3800" version="1">
+    <tag k="traffic_calming" v="bump"/>
+  </node>
+  <node id="3" lat="31.0400" lon="31.4100" version="1"/>
+  <node id="4" lat="31.0450" lon="31.3750" version="1"/>
+  <node id="5" lat="31.0350" lon="31.3750" version="1"/>
+  <node id="6" lat="31.0401" lon="31.3900" version="1">
+    <tag k="highway" v="speed_camera"/>
+    <tag k="maxspeed" v="60"/>
+    <tag k="direction" v="E"/>
+  </node>
+  <node id="7" lat="31.0420" lon="31.3760" version="1">
+    <tag k="traffic_calming" v="island"/>
+  </node>
+  <node id="8" lat="31.0430" lon="31.3755" version="1">
+    <tag k="traffic_calming" v="hump"/>
+  </node>
+  <node id="9" lat="31.0410" lon="31.3790" version="1">
+    <tag k="amenity" v="fuel"/>
+    <tag k="name" v="وطنية"/>
+  </node>
+  <node id="10" lat="31.0440" lon="31.3740" version="1"/>
+  <node id="11" lat="31.0440" lon="31.3742" version="1"/>
+  <node id="12" lat="31.0442" lon="31.3742" version="1"/>
+  <way id="300" version="1">
+    <nd ref="10"/><nd ref="11"/><nd ref="12"/><nd ref="10"/>
+    <tag k="amenity" v="fuel"/>
+    <tag k="brand" v="Mobil"/>
+  </way>
+  <way id="100" version="1">
+    <nd ref="1"/><nd ref="2"/><nd ref="3"/>
+    <tag k="highway" v="primary"/>
+    <tag k="name" v="طريق المنصورة دكرنس"/>
+    <tag k="name:en" v="Mansoura Dekernes Road"/>
+    <tag k="oneway" v="-1"/>
+    <tag k="maxspeed:forward" v="80"/>
+  </way>
+  <way id="200" version="1">
+    <nd ref="4"/><nd ref="5"/>
+    <tag k="highway" v="residential"/>
+    <tag k="maxspeed" v="EG:urban"/>
+  </way>
+  <way id="300" version="1">
+    <nd ref="4"/><nd ref="1"/>
+    <tag k="highway" v="footway"/>
+  </way>
+</osm>

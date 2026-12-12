@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hands on a steering wheel, a speed arc (grey, amber, red), a green hub dot and the word AUTO.
+     Drawn for this app; scaled into the adaptive-icon safe zone (66dp circle). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:pivotX="54" android:pivotY="55" android:scaleX="0.66" android:scaleY="0.66" android:translateY="-1">
+        <group android:pivotX="54" android:pivotY="56" android:scaleX="0.82" android:scaleY="0.82" android:translateY="-10">
+            <path android:pathData="M26.3,39 A32,32 0 0,1 54,22" android:strokeColor="#FF2C313A" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+            <path android:pathData="M54,22 A32,32 0 0,1 75.5,30.3" android:strokeColor="#FFF5A524" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+            <path android:pathData="M75.5,30.3 A32,32 0 0,1 81.7,39" android:strokeColor="#FFE53935" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+            <path android:pathData="M30,58 a24,24 0 1,0 48,0 a24,24 0 1,0 -48,0" android:strokeColor="#FFEDEFF2" android:strokeWidth="7" />
+            <path android:pathData="M30.5,60 L47,60 M61,60 L77.5,60 M54,66 L54,81" android:strokeColor="#FFEDEFF2" android:strokeWidth="6" android:strokeLineCap="round" android:strokeLineJoin="round" />
+            <path android:pathData="M46,60 a8,8 0 1,0 16,0 a8,8 0 1,0 -16,0" android:fillColor="#FFEDEFF2" />
+            <path android:pathData="M50.8,60 a3.2,3.2 0 1,0 6.4,0 a3.2,3.2 0 1,0 -6.4,0" android:fillColor="#FF2FBF71" />
+            <group android:rotation="-38" android:pivotX="33" android:pivotY="48">
+                <path android:pathData="M32,40 h2 a6,6 0 0 1 6,6 v5 a6,6 0 0 1 -6,6 h-2 a6,6 0 0 1 -6,-6 v-5 a6,6 0 0 1 6,-6 z" android:fillColor="#FFEDEFF2" android:strokeColor="#FF0B0B0F" android:strokeWidth="2" />
+            </group>
+            <group android:rotation="38" android:pivotX="75" android:pivotY="48">
+                <path android:pathData="M74,40 h2 a6,6 0 0 1 6,6 v5 a6,6 0 0 1 -6,6 h-2 a6,6 0 0 1 -6,-6 v-5 a6,6 0 0 1 6,-6 z" android:fillColor="#FFEDEFF2" android:strokeColor="#FF0B0B0F" android:strokeWidth="2" />
+            </group>
+            <path android:pathData="M28.5,44 L36,49 M27,48 L34.5,53 M79.5,44 L72,49 M81,48 L73.5,53" android:strokeColor="#FF0B0B0F" android:strokeWidth="1.4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        </group>
+            <path android:pathData="M37.2 92.41H33.67L33.12 94H30.85L34.09 85.25H36.78L40.02 94H37.75ZM34.24 90.78H36.63L35.44 87.3ZM44.18 85.25H46.44V90.5Q46.44 91.58 46.79 92.05Q47.14 92.51 47.95 92.51Q48.76 92.51 49.11 92.05Q49.46 91.58 49.46 90.5V85.25H51.72V90.5Q51.72 92.35 50.79 93.26Q49.86 94.17 47.95 94.17Q46.04 94.17 45.11 93.26Q44.18 92.35 44.18 90.5ZM55.88 85.25H63.94V86.96H61.04V94H58.79V86.96H55.88ZM72.11 86.73Q71.07 86.73 70.51 87.49Q69.94 88.25 69.94 89.63Q69.94 91.01 70.51 91.77Q71.07 92.54 72.11 92.54Q73.14 92.54 73.71 91.77Q74.28 91.01 74.28 89.63Q74.28 88.25 73.71 87.49Q73.14 86.73 72.11 86.73ZM72.11 85.09Q74.21 85.09 75.41 86.3Q76.61 87.51 76.61 89.63Q76.61 91.76 75.41 92.96Q74.21 94.17 72.11 94.17Q70 94.17 68.8 92.96Q67.61 91.76 67.61 89.63Q67.61 87.51 68.8 86.3Q70 85.09 72.11 85.09Z" android:fillColor="#FFEDEFF2" />
+    </group>
+</vector>
