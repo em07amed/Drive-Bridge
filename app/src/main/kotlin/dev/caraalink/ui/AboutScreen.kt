@@ -24,11 +24,8 @@ import androidx.compose.ui.unit.dp
 import dev.caraalink.BuildConfig
 import dev.caraalink.R
 
-private const val AUTHOR_URL = "https://github.com/em07amed"
 // GPL-3.0: the licence and the notices of the work this is built on (NOTICE.md).
 private const val NOTICE_URL = "https://github.com/em07amed/Drive-Bridge/blob/main/NOTICE.md"
-private const val LICENSE_URL = "https://github.com/em07amed/Drive-Bridge/blob/main/LICENSE"
-private const val SOURCE_URL = "https://github.com/em07amed/Drive-Bridge"
 
 @Composable
 fun AboutScreen(onBack: () -> Unit) {
@@ -50,22 +47,16 @@ fun AboutScreen(onBack: () -> Unit) {
             Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium, color = Dash.Text)
             Text("${buildLabel()} · ${BuildConfig.GIT_SHA}", style = MaterialTheme.typography.bodyLarge, color = Dash.Muted)
             Spacer(Modifier.height(20.dp))
-            Link(stringResource(R.string.made_by), AUTHOR_URL)
-            Link(stringResource(R.string.about_license), LICENSE_URL)
-            Link(stringResource(R.string.about_notices), NOTICE_URL)
-            Link(stringResource(R.string.about_source), SOURCE_URL)
+            Text(stringResource(R.string.made_by), style = MaterialTheme.typography.titleMedium, color = Dash.Teal)
+            Spacer(Modifier.height(32.dp))
+            // GPL-3.0 asks the app to show its licence notice; kept to one small line.
+            val uriHandler = LocalUriHandler.current
+            Text(
+                stringResource(R.string.about_license),
+                style = MaterialTheme.typography.bodySmall,
+                color = Dash.Muted,
+                modifier = Modifier.clickable { runCatching { uriHandler.openUri(NOTICE_URL) } }.padding(vertical = 6.dp),
+            )
         }
     }
-}
-
-@Composable
-private fun Link(label: String, url: String) {
-    val uriHandler = LocalUriHandler.current
-    Text(
-        label,
-        style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.primary,
-        textDecoration = TextDecoration.Underline,
-        modifier = Modifier.clickable { runCatching { uriHandler.openUri(url) } }.padding(vertical = 10.dp),
-    )
 }

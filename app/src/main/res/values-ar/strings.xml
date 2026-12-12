@@ -74,9 +74,9 @@
     <string name="help_ask_q">الهاتف يسألني أي تطبيق أفتح</string>
     <string name="help_ask_a">اختر Drive Bridge ثم «دائمًا». لن يسألك مرة أخرى.</string>
     <string name="help_setup_again">إعادة الإعداد</string>
-    <string name="made_by">by Ezzat</string>
+    <string name="made_by">Developed by EK team</string>
     <string name="build_label">إصدار %1$s</string>
-    <string name="about_license">مجاني ومفتوح المصدر، برخصة GPL-3.0</string>
+    <string name="about_license">مفتوح المصدر (GPL-3.0) · التراخيص</string>
     <string name="about_source">الكود المصدري</string>
     <string name="fgs_channel">الاتصال بالسيارة</string>
     <string name="fgs_connecting">جارٍ الاتصال بسيارتك…</string>
@@ -436,6 +436,7 @@
     <string name="svc_k_suspension">عفشة</string>
     <string name="svc_k_service">صيانة دورية</string>
     <string name="svc_k_other">حاجة تانية</string>
+    <string name="svc_other_part">قطعة مش موجودة؟ اكتب اسمها</string>
     <string name="svc_left">فاضل %1$s كم</string>
     <string name="svc_odometer">العداد دلوقتي</string>
     <string name="svc_last_oil">آخر غيار زيت عند</string>

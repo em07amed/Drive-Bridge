@@ -5,6 +5,9 @@
 - **تنبيه البطارية:** بقى يظهر بس لو الفولت نزل تحت 12.6 والموتور شغال، وفضل كده دقيقة كاملة. كده مش هيطلع تنبيه غلط على العربيات اللي بتقلّل الشحن لما البطارية تتملي.
 - **العداد من الـ OBD:** لو العربية بتدّي قراءة العداد، الأبلكيشن بياخدها لوحده وبتبقى هي الأساس (مكتوب جنبها "OBD"). لو العربية ما بتدّيهاش، اكتبه بإيدك والأبلكيشن يزوّد عليه مسافة المشاوير.
 - **قطع غيار أكتر:** فلتر بنزين، زيت فرامل، مساعدين، ترصيص وزوايا، مساحات، دبرياج، لمبات، عفشة.
+- **أكتر من قطعة في نفس الصيانة:** اختار كل القطع اللي اتغيرت مرة واحدة، ولو القطعة مش موجودة اكتب اسمها.
+- **صفحة "عن الأبلكيشن":** بقت Developed by EK team، واللينكات اتشالت.
+- **اتشال "إرسال السجلات".**
 - **مفتاح Gemini اتشال من الإعدادات:** مسح الرخصة شغال من غيره.
 - **اتشال تصدير واستيراد البيانات.**
 - **ملف التحميل بقى اسمه Drive-Auto.apk.**
@@ -15,6 +18,9 @@
 - **Battery alert:** shown only when the voltage stays under 12.6 V with the engine running for a full minute, so no false alarms on cars that charge less once the battery is full.
 - **Odometer from OBD:** when the car gives its odometer, the app reads it and uses it first (marked "OBD"). When it doesn't, type it once and the app adds each drive.
 - **More parts:** fuel filter, brake fluid, shock absorbers, alignment, wipers, clutch, bulbs, suspension.
+- **Several parts in one service:** pick every part changed in one visit, or type the name of a part that isn't listed.
+- **About:** now "Developed by EK team", links removed.
+- **"Send logs" removed.**
 - **Gemini key removed from settings:** the licence scan works without it.
 - **Data export and import removed.**
 - **The download is now Drive-Auto.apk.**

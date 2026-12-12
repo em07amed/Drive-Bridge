@@ -27,6 +27,10 @@ object ServiceLog {
                     km = if (o.has("km") && !o.isNull("km")) o.getInt("km") else null,
                     cost = o.optDouble("cost", 0.0),
                     notes = o.optString("notes"),
+                    extra = o.optJSONArray("extra")?.let { a ->
+                        (0 until a.length()).mapNotNull { j -> runCatching { ServiceKind.valueOf(a.getString(j)) }.getOrNull() }
+                    }.orEmpty(),
+                    name = o.optString("name"),
                 )
             }
         }.getOrDefault(emptyList())
@@ -38,7 +42,8 @@ object ServiceLog {
         for (r in all) arr.put(
             JSONObject().put("id", r.id).put("kind", r.kind.name).put("planned", r.planned)
                 .put("date", r.date?.toString() ?: "").put("km", r.km ?: JSONObject.NULL)
-                .put("cost", r.cost).put("notes", r.notes),
+                .put("cost", r.cost).put("notes", r.notes)
+                .put("extra", JSONArray(r.extra.map { it.name })).put("name", r.name),
         )
         val f = file(ctx)
         val tmp = File(f.parentFile, f.name + ".tmp")
@@ -49,7 +54,7 @@ object ServiceLog {
     /** Adds or replaces (same id) a record. A done oil change also moves the oil reminder on. */
     fun put(ctx: Context, r: ServiceRecord) {
         save(ctx, load(ctx).filter { it.id != r.id } + r)
-        if (!r.planned && r.kind == ServiceKind.OIL && r.km != null) {
+        if (!r.planned && r.has(ServiceKind.OIL) && r.km != null) {
             val last = Maintenance.lastOil(load(ctx))
             if (last?.id == r.id) {
                 AppSettings.setServiceLastOilKm(ctx, r.km.toDouble())

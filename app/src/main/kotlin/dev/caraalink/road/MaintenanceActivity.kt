@@ -279,7 +279,7 @@ private fun RecordRow(r: ServiceRecord, odo: Double?, today: LocalDate, onClick:
         PartIcon(r.kind, 48.dp, 40.dp)
         Spacer(Modifier.size(10.dp))
         Column(Modifier.weight(1f)) {
-            Text(stringResource(KIND_NAMES.getValue(r.kind)) + if (r.notes.isNotBlank()) " • ${r.notes}" else "", fontWeight = FontWeight.Bold, maxLines = 1)
+            Text(recordTitle(r) + if (r.notes.isNotBlank()) " • ${r.notes}" else "", fontWeight = FontWeight.Bold, maxLines = 2)
             val parts = listOfNotNull(
                 r.date?.toString(),
                 r.km?.let { km(it) + " " + stringResource(R.string.card_km) },
@@ -293,6 +293,11 @@ private fun RecordRow(r: ServiceRecord, odo: Double?, today: LocalDate, onClick:
         )
     }
 }
+
+/** "Oil and filter + Air filter + <the driver's own part>". */
+@Composable
+private fun recordTitle(r: ServiceRecord): String =
+    r.kinds.map { k -> if (k == ServiceKind.OTHER && r.name.isNotBlank()) r.name else stringResource(KIND_NAMES.getValue(k)) }.joinToString(" + ")
 
 @Composable
 private fun NumberDialog(title: String, start: Double?, onDismiss: () -> Unit, onSave: (Double) -> Unit) {
@@ -313,7 +318,9 @@ private fun NumberDialog(title: String, start: Double?, onDismiss: () -> Unit, o
 @Composable
 private fun RecordForm(r: ServiceRecord, odo: Double?, onDismiss: () -> Unit, onSave: (ServiceRecord) -> Unit, onDelete: () -> Unit) {
     val ctx = LocalContext.current
-    var kind by remember { mutableStateOf(r.kind) }
+    // Several parts can go in one visit; tapping a part adds or removes it.
+    var chosen by remember { mutableStateOf(r.kinds.filter { it != ServiceKind.OTHER || r.name.isBlank() }.toSet()) }
+    var other by remember { mutableStateOf(r.name) }
     var planned by remember { mutableStateOf(r.planned) }
     var date by remember { mutableStateOf(r.date) }
     var kmText by remember { mutableStateOf(r.km?.toString() ?: "") }
@@ -329,12 +336,12 @@ private fun RecordForm(r: ServiceRecord, odo: Double?, onDismiss: () -> Unit, on
                 ServiceKind.values().toList().chunked(4).forEach { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         row.forEach { k ->
-                            val on = k == kind
+                            val on = k in chosen
                             Column(
                                 Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
                                     .border(1.dp, if (on) Dash.Teal else Color(0xFF23302A), RoundedCornerShape(12.dp))
                                     .background(if (on) Color(0xFF0A1F12) else Color.Transparent)
-                                    .clickable { kind = k }.padding(vertical = 6.dp, horizontal = 2.dp),
+                                    .clickable { chosen = if (k in chosen) chosen - k else chosen + k }.padding(vertical = 6.dp, horizontal = 2.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
                                 PartIcon(k, 38.dp, 32.dp)
@@ -343,6 +350,8 @@ private fun RecordForm(r: ServiceRecord, odo: Double?, onDismiss: () -> Unit, on
                         }
                     }
                 }
+                // A part that isn't in the list: typed by the driver.
+                OutlinedTextField(other, { other = it }, singleLine = true, label = { Text(stringResource(R.string.svc_other_part)) })
                 OutlinedButton(onClick = {
                     val d = date ?: LocalDate.now()
                     DatePickerDialog(ctx, { _, y, m, day -> date = LocalDate.of(y, m + 1, day) }, d.year, d.monthValue - 1, d.dayOfMonth).show()
@@ -367,8 +376,9 @@ private fun RecordForm(r: ServiceRecord, odo: Double?, onDismiss: () -> Unit, on
             }
         },
         confirmButton = {
-            TextButton(onClick = {
-                onSave(r.copy(kind = kind, planned = planned, date = date, km = kmText.toIntOrNull(), cost = cost.toDoubleOrNull() ?: 0.0, notes = notes.trim()))
+            val kinds = (chosen + if (other.isNotBlank()) setOf(ServiceKind.OTHER) else emptySet()).sortedBy { it.ordinal }
+            TextButton(enabled = kinds.isNotEmpty(), onClick = {
+                onSave(r.copy(kind = kinds.first(), extra = kinds.drop(1), name = other.trim(), planned = planned, date = date, km = kmText.toIntOrNull(), cost = cost.toDoubleOrNull() ?: 0.0, notes = notes.trim()))
             }) { Text(stringResource(R.string.license_save)) }
         },
         dismissButton = {

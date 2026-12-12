@@ -677,13 +677,13 @@ object RoadAlerts {
     private fun plannedWorkReminder(now: Long) {
         val ctx = app ?: return
         val due = Maintenance.due(ServiceLog.load(ctx), OilChange.odometerKm(ctx), java.time.LocalDate.now())
-            .filter { it.kind != ServiceKind.OIL }
+            .filter { !it.has(ServiceKind.OIL) }
         if (due.isEmpty()) return
         val p = ctx.getSharedPreferences("road_alerts", Context.MODE_PRIVATE)
         val today = now / 86_400_000L
         if (p.getLong("work_said_day", -1) == today) return
         p.edit().putLong("work_said_day", today).apply()
-        val names = due.take(2).joinToString(" و ") { vs(SERVICE_NAMES.getValue(it.kind)) }
+        val names = due.take(2).joinToString(" و ") { r -> r.kinds.joinToString(" و ") { k -> if (k == ServiceKind.OTHER && r.name.isNotBlank()) r.name else vs(SERVICE_NAMES.getValue(k)) } }
         say(vs(R.string.svc_say_due, names))
     }
 
