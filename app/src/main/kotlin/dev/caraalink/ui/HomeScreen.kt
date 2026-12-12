@@ -148,12 +148,11 @@ fun HomeScreen(onOpenSettings: () -> Unit, onOpenNearby: () -> Unit) {
     val hour = remember(refresh) { java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) }
 
     Column(Modifier.fillMaxSize().background(Dash.Background).statusBarsPadding()) {
-        // Greeting, name and settings.
+        // Greeting and settings.
         Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 10.dp, top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(stringResource(if (hour in 4..15) R.string.greet_morning else R.string.greet_evening), color = Dash.Muted, fontSize = 13.sp)
-                Text(stringResource(R.string.app_name), color = Dash.Text, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                Byline()
+                // Just the greeting: the app's name and version live in About.
+                Text(stringResource(if (hour in 4..15) R.string.greet_morning else R.string.greet_evening), color = Dash.Text, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             }
             androidx.compose.material3.IconButton(onClick = onOpenSettings) {
                 Icon(androidx.compose.material.icons.Icons.Rounded.Settings, contentDescription = stringResource(R.string.settings), tint = Dash.Teal)

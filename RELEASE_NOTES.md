@@ -9,6 +9,7 @@
 - **أكتر من قطعة في نفس الصيانة:** اختار كل القطع اللي اتغيرت مرة واحدة، ولو القطعة مش موجودة اكتب اسمها.
 - **صفحة "عن الأبلكيشن":** بقت Developed by EK team، واللينكات اتشالت.
 - **اتشال "إرسال السجلات".**
+- **الرئيسية:** فوق بقى فيه "صباح/مساء الخير" بس.
 - **مفتاح Gemini اتشال من الإعدادات:** مسح الرخصة شغال من غيره.
 - **اتشال تصدير واستيراد البيانات.**
 - **ملف التحميل بقى اسمه Drive-Auto.apk.**
@@ -23,6 +24,7 @@
 - **Several parts in one service:** pick every part changed in one visit, or type the name of a part that isn't listed.
 - **About:** now "Developed by EK team", links removed.
 - **"Send logs" removed.**
+- **Home:** the top shows just "Good morning / evening".
 - **Gemini key removed from settings:** the licence scan works without it.
 - **Data export and import removed.**
 - **The download is now Drive-Auto.apk.**
