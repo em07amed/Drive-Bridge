@@ -16,7 +16,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -64,9 +65,40 @@ class MaintenanceActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             AaBridgeTheme {
-                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { Screen() }
+                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                    androidx.compose.foundation.layout.Column(Modifier.fillMaxSize()) {
+                        androidx.compose.foundation.layout.Box(Modifier.weight(1f)) { Screen() }
+                        dev.caraalink.ui.DriveNav(dev.caraalink.ui.NavTab.SERVICE)
+                    }
+                }
             }
         }
+    }
+}
+
+private val KIND_ICONS = mapOf(
+    ServiceKind.OIL to R.drawable.part_oil,
+    ServiceKind.AIR_FILTER to R.drawable.part_air,
+    ServiceKind.AC_FILTER to R.drawable.part_ac,
+    ServiceKind.BRAKES to R.drawable.part_brakes,
+    ServiceKind.PLUGS to R.drawable.part_plugs,
+    ServiceKind.TIRES to R.drawable.part_tires,
+    ServiceKind.BATTERY to R.drawable.part_battery,
+    ServiceKind.COOLANT to R.drawable.part_coolant,
+    ServiceKind.GEARBOX_OIL to R.drawable.part_gearbox,
+    ServiceKind.BELT to R.drawable.part_belt,
+    ServiceKind.SERVICE to R.drawable.part_service,
+    ServiceKind.OTHER to R.drawable.part_other,
+)
+
+/** The part's picture on its light tile. */
+@Composable
+private fun PartIcon(kind: ServiceKind, tile: androidx.compose.ui.unit.Dp, img: androidx.compose.ui.unit.Dp) {
+    androidx.compose.foundation.layout.Box(
+        Modifier.size(tile).clip(RoundedCornerShape(12.dp)).background(Dash.PartTile),
+        contentAlignment = Alignment.Center,
+    ) {
+        androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(KIND_ICONS.getValue(kind)), contentDescription = null, modifier = Modifier.size(img))
     }
 }
 
@@ -135,14 +167,18 @@ private fun Screen() {
     val history = Maintenance.history(all)
     val upcoming = Maintenance.upcoming(all, odo, today)
     LazyColumn(
-        Modifier.fillMaxSize().systemBarsPadding(),
+        Modifier.fillMaxSize().statusBarsPadding(),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item { Text(stringResource(R.string.svc_title), style = MaterialTheme.typography.headlineSmall) }
         item {
             Box {
-                Text("🛢 " + stringResource(R.string.svc_k_oil), color = Dash.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    PartIcon(ServiceKind.OIL, 36.dp, 30.dp)
+                    Spacer(Modifier.size(8.dp))
+                    Text(stringResource(R.string.svc_oil_card), color = Dash.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                }
                 Spacer(Modifier.height(6.dp))
                 val left = OilChange.remaining(ctx)
                 Text(
@@ -150,6 +186,16 @@ private fun Screen() {
                     color = when { left == null -> Dash.Text; left < 0 -> Dash.Red; left < 500 -> Dash.Amber; else -> Dash.Teal },
                     fontSize = 26.sp, fontWeight = FontWeight.ExtraBold,
                 )
+                // How much of this oil's distance is used.
+                val last = AppSettings.serviceLastOilKm(ctx)
+                val next = OilChange.nextKm(ctx)
+                if (odo != null && last != null && next != null && next > last) {
+                    val used = ((odo - last) / (next - last)).toFloat().coerceIn(0f, 1f)
+                    val barColor = when { left == null -> Dash.Teal; left < 0 -> Dash.Red; left < 500 -> Dash.Amber; else -> Dash.Teal }
+                    androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().padding(top = 8.dp).height(8.dp).clip(RoundedCornerShape(4.dp)).background(Color(0xFF1A231D))) {
+                        androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth(used).height(8.dp).clip(RoundedCornerShape(4.dp)).background(barColor))
+                    }
+                }
                 Spacer(Modifier.height(8.dp))
                 val lastOil = Maintenance.lastOil(all)
                 NumberRow(stringResource(R.string.svc_odometer), odo?.let { km(it.roundToInt()) }) { askNumber = 0 }
@@ -214,6 +260,8 @@ private fun RecordRow(r: ServiceRecord, odo: Double?, today: LocalDate, onClick:
             .clickable(onClick = onClick).padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        PartIcon(r.kind, 48.dp, 40.dp)
+        Spacer(Modifier.size(10.dp))
         Column(Modifier.weight(1f)) {
             Text(stringResource(KIND_NAMES.getValue(r.kind)) + if (r.notes.isNotBlank()) " • ${r.notes}" else "", fontWeight = FontWeight.Bold, maxLines = 1)
             val parts = listOfNotNull(
@@ -261,9 +309,22 @@ private fun RecordForm(r: ServiceRecord, odo: Double?, onDismiss: () -> Unit, on
         title = { Text(stringResource(if (planned) R.string.svc_add_planned else R.string.svc_add_done)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    items(ServiceKind.values().toList()) { k ->
-                        FilterChip(selected = k == kind, onClick = { kind = k }, label = { Text(stringResource(KIND_NAMES.getValue(k)), fontSize = 12.sp) })
+                // The parts, four to a row, each with its picture.
+                ServiceKind.values().toList().chunked(4).forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        row.forEach { k ->
+                            val on = k == kind
+                            Column(
+                                Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+                                    .border(1.dp, if (on) Dash.Teal else Color(0xFF23302A), RoundedCornerShape(12.dp))
+                                    .background(if (on) Color(0xFF0A1F12) else Color.Transparent)
+                                    .clickable { kind = k }.padding(vertical = 6.dp, horizontal = 2.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                PartIcon(k, 38.dp, 32.dp)
+                                Text(stringResource(KIND_NAMES.getValue(k)), fontSize = 10.sp, maxLines = 1, color = if (on) Dash.Teal else Dash.Muted)
+                            }
+                        }
                     }
                 }
                 OutlinedButton(onClick = {

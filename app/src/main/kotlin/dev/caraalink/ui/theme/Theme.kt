@@ -24,6 +24,11 @@ object Dash {
     val GlowTeal = Color(0xFF0A2414)
     val GlowAmber = Color(0xFF2A1D0A)
     val GlowIdle = Color(0xFF07140C)
+    val NavBar = Color(0xFF050605)
+    val LicenceCard = Color(0xFFE4ECEE)
+    val LicenceInk = Color(0xFF1C2526)
+    val LicenceMuted = Color(0xFF3D4A4C)
+    val PartTile = Color(0xFFDDE5E7)
 }
 
 private val Scheme = darkColorScheme(

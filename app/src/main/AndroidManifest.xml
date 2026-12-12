@@ -92,6 +92,10 @@
             android:theme="@style/Theme.CarAALink"
             android:exported="false" />
         <activity
+            android:name=".ui.MyCarActivity"
+            android:label="@string/car_title"
+            android:exported="false" />
+        <activity
             android:name=".road.TripsActivity"
             android:label="@string/trips_title"
             android:exported="false" />

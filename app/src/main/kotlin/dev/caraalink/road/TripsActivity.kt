@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import android.app.DatePickerDialog
@@ -52,7 +52,12 @@ class TripsActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             AaBridgeTheme {
-                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { Trips() }
+                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                    androidx.compose.foundation.layout.Column(Modifier.fillMaxSize()) {
+                        androidx.compose.foundation.layout.Box(Modifier.weight(1f)) { Trips() }
+                        dev.caraalink.ui.DriveNav(dev.caraalink.ui.NavTab.TRIPS)
+                    }
+                }
             }
         }
     }
@@ -94,7 +99,7 @@ private fun Trips() {
 
     val monthName = remember { SimpleDateFormat("MMMM yyyy", Locale.getDefault()) }
     LazyColumn(
-        modifier = Modifier.fillMaxSize().systemBarsPadding(),
+        modifier = Modifier.fillMaxSize().statusBarsPadding(),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {

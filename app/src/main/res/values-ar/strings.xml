@@ -526,4 +526,19 @@
     <string name="backup_imported">اتنقلت. الأبلكيشن هيفتح من جديد…</string>
     <string name="backup_import_failed">الملف ده مش نسخة من Drive Bridge.</string>
     <string name="about_notices">إشعارات المصادر المفتوحة</string>
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_trips">المشاوير</string>
+    <string name="nav_service">الصيانة</string>
+    <string name="nav_obd">OBD</string>
+    <string name="greet_morning">صباح الخير</string>
+    <string name="greet_evening">مساء الخير</string>
+    <string name="scan_prompt_title">صوّر رخصة عربيتك</string>
+    <string name="scan_prompt_sub">بياناتها تتملي لوحدها: اللوحة والموديل وميعاد التجديد</string>
+    <string name="licence_label">رخصة تسيير</string>
+    <string name="car_title">عربيتي</string>
+    <string name="car_picture">صورة العربية</string>
+    <string name="car_details">البيانات</string>
+    <string name="car_dates">مواعيد العربية</string>
+    <string name="car_rescan">📷 امسح الرخصة تاني</string>
+    <string name="svc_oil_card">تغيير الزيت</string>
 </resources>

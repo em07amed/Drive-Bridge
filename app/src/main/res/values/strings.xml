@@ -533,4 +533,19 @@
     <string name="backup_imported">Imported. Restarting…</string>
     <string name="backup_import_failed">That file is not a Drive Bridge backup.</string>
     <string name="about_notices">Open-source notices</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_trips">Trips</string>
+    <string name="nav_service">Service</string>
+    <string name="nav_obd">OBD</string>
+    <string name="greet_morning">Good morning</string>
+    <string name="greet_evening">Good evening</string>
+    <string name="scan_prompt_title">Scan your car licence</string>
+    <string name="scan_prompt_sub">Its details fill in by themselves: plate, model and renewal date</string>
+    <string name="licence_label">Vehicle licence</string>
+    <string name="car_title">My car</string>
+    <string name="car_picture">Car picture</string>
+    <string name="car_details">Details</string>
+    <string name="car_dates">Car dates</string>
+    <string name="car_rescan">📷 Scan the licence again</string>
+    <string name="svc_oil_card">Oil change</string>
 </resources>

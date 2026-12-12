@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -31,6 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.repeatOnLifecycle
 import dev.caraalink.R
 import dev.caraalink.road.CarDate
 import dev.caraalink.road.OilChange
@@ -72,7 +74,6 @@ fun CarCards(refresh: Int, onOpenSettings: () -> Unit) {
         CarDate.values().mapNotNull { d -> AppSettings.carDate(ctx, d)?.let { d to CarDate.daysLeft(it, LocalDate.now()) } }
             .minByOrNull { it.second }
     }
-    val obdOn = remember(refresh) { AppSettings.obdEnabled(ctx) }
     val openTrips = { ctx.startActivity(Intent(ctx, TripsActivity::class.java)) }
     val when_ = remember { SimpleDateFormat("EEE d MMM • h:mm a", Locale.getDefault()) }
 
@@ -127,40 +128,6 @@ fun CarCards(refresh: Int, onOpenSettings: () -> Unit) {
                     else -> Dash.Teal
                 },
                 onClick = { nextDate?.let { renewing = it.first } ?: onOpenSettings() },
-            )
-        }
-        val car = remember(refresh) { AppSettings.license(ctx) }
-        var showCar by remember { mutableStateOf(false) }
-        if (showCar && car != null) MyCarDialog(car, onClose = { showCar = false; bump++ }, onOpenSettings = onOpenSettings)
-        if (car != null) CarCard(
-            "🚘 " + stringResource(R.string.card_my_car),
-            car.plate.ifBlank { "—" },
-            car.carName() + " • ⛽ " + stringResource(R.string.card_fuel_price, AppSettings.fuelPrice(ctx).let { if (it % 1 == 0.0) it.toLong().toString() else it.toString() }),
-            Modifier.fillMaxWidth(),
-            trailing = {
-                val pic = remember(refresh, bump) { loadCarPicture(ctx) }
-                pic?.let { androidx.compose.foundation.Image(it, null, Modifier.size(width = 96.dp, height = 56.dp)) } ?: CarPicture(carColor(car.color))
-            },
-            onClick = { showCar = true },
-        )
-        // OBD: one slim line.
-        Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Dash.Tile)
-                .border(1.dp, Dash.TileBorder, RoundedCornerShape(12.dp))
-                .clickable(onClick = if (obdOn) ({ ctx.startActivity(Intent(ctx, dev.caraalink.obd.ObdActivity::class.java)) }) else onOpenSettings)
-                .padding(horizontal = 14.dp, vertical = 8.dp),
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-        ) {
-            Text("🔌 OBD", color = Dash.Muted, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.size(8.dp))
-            Text(
-                stringResource(if (obdOn) R.string.card_obd_on else R.string.card_obd_off),
-                color = if (obdOn) Dash.Teal else Dash.Muted, fontSize = 14.sp, fontWeight = FontWeight.Bold,
-            )
-            Spacer(Modifier.weight(1f))
-            Text(
-                if (obdOn) AppSettings.obdDevice(ctx).orEmpty() else stringResource(R.string.card_obd_hint),
-                color = Dash.Muted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -498,4 +465,207 @@ private fun HealthCard(refresh: Int) {
             }) { Text(stringResource(R.string.obd_live_title)) }
         },
     )
+}
+
+private const val ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩"
+
+/** "1387" → "١٣٨٧", as the licence prints it. */
+private fun arabicDigits(s: String) = buildString { for (c in s) append(if (c in '0'..'9') ARABIC_DIGITS[c - '0'] else c) }
+
+/**
+ * The car as its licence card shows it: the plate in its box, make, model and year, colour and
+ * engine. [big] is the full card for the car screen; the small one sits on the home screen.
+ */
+@Composable
+fun LicenceCard(car: dev.caraalink.road.LicenseInfo, big: Boolean, onClick: (() -> Unit)?) {
+    val shape = RoundedCornerShape(if (big) 16.dp else 14.dp)
+    Column(
+        Modifier.fillMaxWidth().clip(shape).background(Dash.LicenceCard)
+            .border(1.dp, Color(0xFFC9D5D8), shape)
+            .let { m -> onClick?.let { m.clickable(onClick = it) } ?: m },
+    ) {
+        // The licence's yellow wave band, as stripes.
+        androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(if (big) 10.dp else 6.dp)) {
+            val step = 12.dp.toPx()
+            var x = 0f
+            var odd = false
+            while (x < size.width) {
+                drawRect(if (odd) Color(0xFFD9E6C2) else Color(0xFFE9E28A), androidx.compose.ui.geometry.Offset(x, 0f), androidx.compose.ui.geometry.Size(step, size.height))
+                x += step; odd = !odd
+            }
+        }
+        val plate = arabicDigits(car.plate.ifBlank { "—" })
+        val engine = listOfNotNull(car.color.takeIf { it.isNotBlank() }, car.cc?.let { arabicDigits(it.toString()) + " سم³" }, car.fuel.takeIf { it.isNotBlank() })
+        if (big) {
+            Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(stringResource(R.string.licence_label), color = Dash.LicenceMuted, fontSize = 11.sp)
+                    Text(car.trafficUnit, color = Dash.LicenceMuted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                Text(
+                    plate, color = Dash.LicenceInk, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 4.sp,
+                    modifier = Modifier.align(androidx.compose.ui.Alignment.CenterHorizontally)
+                        .border(2.dp, Dash.LicenceInk, RoundedCornerShape(6.dp)).background(Color(0xFFF4F8F9), RoundedCornerShape(6.dp))
+                        .padding(horizontal = 16.dp, vertical = 2.dp),
+                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(car.make, color = Dash.LicenceInk, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    Text(car.model, color = Dash.LicenceInk, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    Text(car.year?.let { arabicDigits(it.toString()) } ?: "", color = Dash.LicenceInk, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                }
+                Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFFC9D5D8)))
+                Text(listOfNotNull(car.body.takeIf { it.isNotBlank() }).plus(engine).joinToString(" • "), color = Dash.LicenceMuted, fontSize = 12.sp)
+            }
+        } else {
+            Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                Text(
+                    plate, color = Dash.LicenceInk, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 3.sp, maxLines = 1,
+                    modifier = Modifier.border(2.dp, Dash.LicenceInk, RoundedCornerShape(5.dp)).background(Color(0xFFF4F8F9), RoundedCornerShape(5.dp))
+                        .padding(horizontal = 10.dp, vertical = 1.dp),
+                )
+                Spacer(Modifier.size(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(listOf(car.make, car.model, car.year?.let { arabicDigits(it.toString()) } ?: "").filter { it.isNotBlank() }.joinToString(" "),
+                        color = Dash.LicenceInk, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text((engine + stringResource(R.string.licence_label)).joinToString(" • "), color = Dash.LicenceMuted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+    }
+}
+
+/** First time, before the licence is read: a dashed card that starts the scan. */
+@Composable
+fun ScanPrompt(onClick: () -> Unit) {
+    val shape = RoundedCornerShape(14.dp)
+    Row(
+        Modifier.fillMaxWidth().clip(shape).background(Color(0xFF0A1F12)).border(1.5.dp, Color(0xFF23573A), shape)
+            .clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 14.dp),
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFF123222)), contentAlignment = androidx.compose.ui.Alignment.Center) {
+            Text("📷", fontSize = 20.sp)
+        }
+        Spacer(Modifier.size(12.dp))
+        Column {
+            Text(stringResource(R.string.scan_prompt_title), color = Dash.Teal, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.scan_prompt_sub), color = Dash.Muted, fontSize = 12.sp)
+        }
+    }
+}
+
+/** Opens the settings and starts the licence scan there. */
+fun startLicenceScan(ctx: android.content.Context) {
+    ctx.startActivity(Intent(ctx, dev.caraalink.settings.SettingsActivity::class.java).putExtra(dev.caraalink.settings.SettingsActivity.EXTRA_SCAN_LICENCE, true))
+}
+
+/** The car screen: licence card, picture, details, car dates (tap to renew), fuel price, scan again. */
+@Composable
+fun MyCarScreen(onBack: () -> Unit) {
+    val ctx = LocalContext.current
+    var bump by remember { mutableStateOf(0) }
+    val lifecycle = androidx.compose.ui.platform.LocalLifecycleOwner.current.lifecycle
+    androidx.compose.runtime.LaunchedEffect(lifecycle) {
+        lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) { bump++ }
+    }
+    val car = remember(bump) { AppSettings.license(ctx) }
+    var picture by remember(bump) { mutableStateOf(loadCarPicture(ctx)) }
+    val pick = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia(),
+    ) { uri -> if (uri != null && saveCarPicture(ctx, uri)) picture = loadCarPicture(ctx) }
+    var renewing by remember { mutableStateOf<CarDate?>(null) }
+    renewing?.let { d -> RenewDialog(d, onDone = { renewing = null; bump++ }) }
+    var price by remember(bump) { mutableStateOf(AppSettings.fuelPrice(ctx)) }
+
+    Column(
+        Modifier.fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 18.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            androidx.compose.material3.IconButton(onClick = onBack) { Text("→", color = Dash.Text, fontSize = 22.sp) }
+            Text(stringResource(R.string.car_title), color = Dash.Text, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        }
+        if (car != null) LicenceCard(car, big = true, onClick = null) else ScanPrompt { startLicenceScan(ctx) }
+        // The driver's own picture of the car; tap to choose or change it.
+        Box(
+            Modifier.fillMaxWidth().height(120.dp).clip(RoundedCornerShape(16.dp)).background(Dash.Tile)
+                .border(1.dp, Dash.TileBorder, RoundedCornerShape(16.dp))
+                .clickable { pick.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+            contentAlignment = androidx.compose.ui.Alignment.Center,
+        ) {
+            picture?.let { androidx.compose.foundation.Image(it, null, Modifier.fillMaxWidth().height(110.dp)) }
+                ?: Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+                    CarPicture(carColor(car?.color ?: ""))
+                    Text(stringResource(R.string.car_pic_choose), color = Dash.Muted, fontSize = 12.sp)
+                }
+        }
+        if (car != null) {
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Dash.Tile).border(1.dp, Dash.TileBorder, RoundedCornerShape(16.dp)).padding(horizontal = 14.dp, vertical = 4.dp)) {
+                listOfNotNull(
+                    car.cc?.let { R.string.license_cc to it.toString() },
+                    car.engineNo.takeIf { it.isNotBlank() }?.let { R.string.license_engine to it },
+                    car.chassisNo.takeIf { it.isNotBlank() }?.let { R.string.license_chassis to it },
+                    car.expires?.let { R.string.license_expires to it.toString() },
+                ).forEach { (k, v) ->
+                    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                        Text(stringResource(k), Modifier.weight(1f), color = Dash.Muted, fontSize = 14.sp)
+                        Text(v, color = Dash.Text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    }
+                }
+            }
+        }
+        Text(stringResource(R.string.car_dates), color = Dash.Teal, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        val today = LocalDate.now()
+        CarDate.values().toList().chunked(2).forEach { pair ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                pair.forEach { d ->
+                    val date = remember(bump) { AppSettings.carDate(ctx, d) }
+                    val left = date?.let { CarDate.daysLeft(it, today) }
+                    CarCard(
+                        stringResource(DATE_NAMES.getValue(d)),
+                        when {
+                            left == null -> "—"
+                            left < 0 -> stringResource(R.string.card_days_over, -left)
+                            left == 0L -> stringResource(R.string.card_today)
+                            else -> stringResource(R.string.card_days_left, left)
+                        },
+                        date?.toString() ?: stringResource(R.string.card_set_in_settings),
+                        Modifier.weight(1f),
+                        valueColor = when {
+                            left == null -> Dash.Text
+                            left < 0 -> Dash.Red
+                            left <= CarDate.WARN_DAYS -> Dash.Amber
+                            else -> Dash.Teal
+                        },
+                        onClick = { renewing = d },
+                    )
+                }
+            }
+        }
+        Text(stringResource(R.string.fuel_price_title), color = Dash.Teal, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            for ((name, v) in listOf("80" to AppSettings.FUEL_80, "92" to AppSettings.FUEL_92, "95" to AppSettings.FUEL_95)) {
+                val on = price == v
+                androidx.compose.material3.OutlinedButton(
+                    onClick = { AppSettings.setFuelPrice(ctx, v); price = v },
+                    modifier = Modifier.weight(1f),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, if (on) Dash.Teal else Dash.TileBorder),
+                    colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = if (on) Color(0xFF0A1F12) else Color.Transparent),
+                ) { Text("$name • ${v.toString().removeSuffix(".0")}", color = if (on) Dash.Teal else Dash.Muted, fontSize = 12.sp, maxLines = 1) }
+            }
+        }
+        androidx.compose.material3.OutlinedButton(onClick = { startLicenceScan(ctx) }, modifier = Modifier.fillMaxWidth().height(48.dp),
+            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF23573A))) {
+            Text(stringResource(R.string.car_rescan), color = Dash.Teal)
+        }
+    }
+}
+
+/** The car for the home status card: the driver's picture, else a drawing in the licence colour. */
+@Composable
+fun CarThumb(refresh: Int) {
+    val ctx = LocalContext.current
+    val pic = remember(refresh) { loadCarPicture(ctx) }
+    val color = remember(refresh) { AppSettings.license(ctx)?.color.orEmpty() }
+    pic?.let { androidx.compose.foundation.Image(it, null, Modifier.size(width = 96.dp, height = 56.dp)) } ?: CarPicture(carColor(color))
 }

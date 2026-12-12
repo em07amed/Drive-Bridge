@@ -8,6 +8,11 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 
 class SettingsActivity : AppCompatActivity() {
+    companion object {
+        /** Start the licence scan as soon as the settings open. */
+        const val EXTRA_SCAN_LICENCE = "scan_licence"
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) {
@@ -77,7 +82,13 @@ class SettingsActivity : AppCompatActivity() {
             AppSettings.license(ctx)?.let { l ->
                 scan.summary = listOf(l.plate, l.carName()).filter { it.isNotBlank() }.joinToString(" • ")
             }
-            scan.setOnPreferenceClickListener {
+            scan.setOnPreferenceClickListener { startLicenceScan(); true }
+        }
+
+        /** Asks for the Gemini key if there is none, else opens the licence camera. */
+        private fun startLicenceScan() {
+            val ctx = requireContext()
+            run {
                 if (AppSettings.geminiKey(ctx) == null) {
                     androidx.appcompat.app.AlertDialog.Builder(ctx)
                         .setMessage(dev.caraalink.R.string.license_need_key)
@@ -86,12 +97,13 @@ class SettingsActivity : AppCompatActivity() {
                         }
                         .setNegativeButton(android.R.string.cancel, null)
                         .show()
-                    return@setOnPreferenceClickListener true
+                    // Show where the key goes.
+                    findPreference<Preference>("gemini_key")?.let { scrollToPreference(it) }
+                    return
                 }
                 runCatching { takeLicence.launch(Intent(ctx, dev.caraalink.road.LicenseCameraActivity::class.java)) }.onFailure {
                     android.widget.Toast.makeText(ctx, it.toString(), android.widget.Toast.LENGTH_LONG).show()
                 }
-                true
             }
         }
 
@@ -363,6 +375,12 @@ class SettingsActivity : AppCompatActivity() {
             setupCarDates()
             setupLicense()
             setupCrash()
+            // Opened from the home screen's "scan your licence" card.
+            activity?.intent?.takeIf { it.getBooleanExtra(EXTRA_SCAN_LICENCE, false) }?.let {
+                it.removeExtra(EXTRA_SCAN_LICENCE)
+                findPreference<Preference>("license_scan")?.let { p -> scrollToPreference(p) }
+                startLicenceScan()
+            }
             findPreference<androidx.preference.ListPreference>("app_language")?.setOnPreferenceChangeListener { _, v ->
                 // Saved first, then applied: the activity is recreated in the new language.
                 androidx.preference.PreferenceManager.getDefaultSharedPreferences(requireContext()).edit().putString("app_language", v as String).commit()
