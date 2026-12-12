@@ -166,6 +166,11 @@
             android:dependency="crash_detect"
             android:title="@string/crash_contact_title" />
         <Preference
+            android:key="crash_drill"
+            android:dependency="crash_detect"
+            android:title="@string/crash_drill_title"
+            android:summary="@string/crash_drill_summary" />
+        <Preference
             android:key="crash_test"
             android:dependency="crash_detect"
             android:title="@string/crash_test_title"

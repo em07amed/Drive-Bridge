@@ -267,6 +267,11 @@
     <string name="crash_summary">After a very hard jolt at speed followed by a stop, asks \"Are you OK?\" on the car screen and the phone. With no answer in 60 seconds, a notification opens a ready message with your location for the number below: one tap to send, or call them.</string>
     <string name="crash_contact_title">Emergency number</string>
     <string name="crash_contact_unset">Enter a phone number.</string>
+    <string name="crash_drill_title">Try the whole crash flow</string>
+    <string name="crash_drill_summary">No impact needed: \"Are you OK?\" on the car screen and by voice, a one-minute countdown, then the \"Send my location\" notification. The message says it is a test.</string>
+    <string name="crash_drill_confirm">A drill will start: it asks \"Are you OK?\". If you don\'t tap \"I\'m OK\" within a minute, a notification lets you send your location (the message says it is a test). Try it parked.</string>
+    <string name="crash_drill_start">Start the drill</string>
+    <string name="crash_drill_started">Drill started: you have a minute.</string>
     <string name="crash_test_title">Try the message</string>
     <string name="crash_test_summary">Opens your messaging app on this number with the message written (marked as a test), so you can see it.</string>
     <string name="crash_test_confirm">Send a test SMS to %1$s?</string>

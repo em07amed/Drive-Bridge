@@ -158,6 +158,21 @@ class SettingsActivity : AppCompatActivity() {
                     p.text?.takeIf { it.isNotBlank() } ?: getString(dev.caraalink.R.string.crash_contact_unset)
                 }
             }
+            findPreference<Preference>("crash_drill")?.setOnPreferenceClickListener {
+                if (!dev.caraalink.road.CrashAlert.ready(ctx)) {
+                    android.widget.Toast.makeText(ctx, dev.caraalink.R.string.crash_contact_unset, android.widget.Toast.LENGTH_LONG).show()
+                } else {
+                    androidx.appcompat.app.AlertDialog.Builder(ctx)
+                        .setMessage(dev.caraalink.R.string.crash_drill_confirm)
+                        .setPositiveButton(dev.caraalink.R.string.crash_drill_start) { _, _ ->
+                            dev.caraalink.road.RoadAlerts.simulateCrash(ctx)
+                            android.widget.Toast.makeText(ctx, dev.caraalink.R.string.crash_drill_started, android.widget.Toast.LENGTH_LONG).show()
+                        }
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show()
+                }
+                true
+            }
             findPreference<Preference>("crash_test")?.setOnPreferenceClickListener {
                 val intent = dev.caraalink.road.CrashAlert.composeIntent(ctx, null, test = true)
                 if (intent == null) {

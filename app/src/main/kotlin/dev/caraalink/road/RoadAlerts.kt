@@ -585,6 +585,45 @@ object RoadAlerts {
 
     // ---------- crash ----------
 
+    /** A drill from settings: the whole "are you OK?" flow with no impact; the message says it is a test. */
+    @Volatile private var crashTest = false
+    /** The phone's own handler and context for a drill while Android Auto isn't running. */
+    private var drillHandler: Handler? = null
+    private var drillCtx: Context? = null
+
+    fun simulateCrash(context: Context) {
+        val h = handler
+        if (h != null) {
+            h.post { crashTest = true; startCrashCountdown(System.currentTimeMillis()) }
+            return
+        }
+        // Not driving: the same steps on the phone only (notification, countdown, help).
+        val ctx = context.applicationContext
+        val mh = Handler(android.os.Looper.getMainLooper())
+        mh.post {
+            if (crashDeadline != 0L) return@post
+            drillHandler = mh
+            drillCtx = ctx
+            crashTest = true
+            crashDeadline = System.currentTimeMillis() + CrashLogic.ANSWER_MS
+            CrashAlert.ask(ctx)
+            drillTick()
+        }
+    }
+
+    private fun drillTick() {
+        val mh = drillHandler ?: return
+        if (crashDeadline == 0L) return
+        if (System.currentTimeMillis() >= crashDeadline) {
+            crashDeadline = 0L
+            drillCtx?.let { CrashAlert.needHelp(it, last, test = true) }
+            crashTest = false
+            drillHandler = null
+            return
+        }
+        mh.postDelayed({ drillTick() }, 1_000)
+    }
+
     private fun startCrashCountdown(now: Long) {
         val ctx = app ?: return
         if (crashDeadline != 0L) return
@@ -602,7 +641,8 @@ object RoadAlerts {
         if (left <= 0) {
             crashDeadline = 0L
             val ctx = app ?: return
-            CrashAlert.needHelp(ctx, last)
+            CrashAlert.needHelp(ctx, last, test = crashTest)
+            crashTest = false
             logger?.log("crash: no answer, help notification shown")
             say(vs(R.string.crash_say_sent))
             publish()
@@ -614,7 +654,17 @@ object RoadAlerts {
 
     /** "I'm OK": from the car screen or the phone notification. */
     fun cancelCrash() {
+        drillHandler?.let { mh ->
+            mh.post {
+                crashDeadline = 0L
+                crashTest = false
+                drillCtx?.let { CrashAlert.clear(it) }
+                drillHandler = null
+            }
+            return
+        }
         handler?.post {
+            crashTest = false
             if (crashDeadline == 0L) return@post
             crashDeadline = 0L
             app?.let { CrashAlert.clear(it) }

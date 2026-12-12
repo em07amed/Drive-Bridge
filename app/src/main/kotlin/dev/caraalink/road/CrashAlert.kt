@@ -113,9 +113,9 @@ object CrashAlert {
     }
 
     /** No answer: "Send my location" (opens the ready message) and "Call" on the phone. */
-    fun needHelp(ctx: Context, at: LatLon?) {
+    fun needHelp(ctx: Context, at: LatLon?, test: Boolean = false) {
         val m = channel(ctx) ?: return
-        val send = composeIntent(ctx, at, test = false) ?: return
+        val send = composeIntent(ctx, at, test) ?: return
         val number = AppSettings.crashContact(ctx).orEmpty()
         val sendPi = PendingIntent.getActivity(ctx, 1, send, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val callPi = PendingIntent.getActivity(

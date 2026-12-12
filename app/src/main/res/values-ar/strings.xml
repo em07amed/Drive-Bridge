@@ -260,6 +260,11 @@
     <string name="crash_summary">لو حصلت خبطة جامدة جداً والعربية ماشية وبعدها وقفت، بيسألك \"انت كويس؟\" على شاشة العربية والموبايل. ولو مردّتش في 60 ثانية، بيطلع إشعار فيه رسالة جاهزة بمكانك للرقم اللي تحت، تبعتها بضغطة أو تتصل بيه.</string>
     <string name="crash_contact_title">رقم الطوارئ</string>
     <string name="crash_contact_unset">اكتب رقم الموبايل.</string>
+    <string name="crash_drill_title">جرّب الحادثة كلها</string>
+    <string name="crash_drill_summary">من غير خبطة: \"انت كويس؟\" على شاشة العربية وبالصوت، عدّ دقيقة، وبعدين إشعار \"ابعت مكاني\". الرسالة مكتوب فيها إنها تجربة.</string>
+    <string name="crash_drill_confirm">هتبدأ تجربة: هيسألك \"انت كويس؟\". لو ما دوستش \"أنا كويس\" خلال دقيقة، هيطلعلك إشعار تبعت منه مكانك (الرسالة مكتوب فيها تجربة). جرّبها والعربية واقفة.</string>
+    <string name="crash_drill_start">ابدأ التجربة</string>
+    <string name="crash_drill_started">التجربة بدأت: عندك دقيقة.</string>
     <string name="crash_test_title">جرّب الرسالة</string>
     <string name="crash_test_summary">بيفتح برنامج الرسايل على الرقم ده والرسالة مكتوبة (مكتوب فيها إنها تجربة)، عشان تشوف شكلها.</string>
     <string name="crash_test_confirm">تبعت رسالة تجربة لـ %1$s؟</string>
