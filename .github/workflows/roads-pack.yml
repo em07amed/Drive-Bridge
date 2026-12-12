@@ -72,7 +72,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          NOTES="Offline Egypt roads for Drive Bridge, built $(date -u +%F) from OpenStreetMap (© OpenStreetMap contributors, ODbL; extract by Geofabrik). The app downloads it by itself."
+          NOTES="Offline Egypt roads for Drive Auto, built $(date -u +%F) from OpenStreetMap (© OpenStreetMap contributors, ODbL; extract by Geofabrik). The app downloads it by itself."
           if gh release view roads-egypt > /dev/null 2>&1; then
             gh release upload roads-egypt egypt-roads.zip egypt-roads.json --clobber
             gh release edit roads-egypt --notes "$NOTES" --latest=false

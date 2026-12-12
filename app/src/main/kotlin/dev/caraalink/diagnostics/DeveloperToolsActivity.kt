@@ -111,7 +111,7 @@ class DeveloperToolsActivity : Activity() {
         startActivity(
             Intent.createChooser(
                 logger.shareFileIntent(file),
-                "Share Drive Bridge logs",
+                "Share Drive Auto logs",
             )
         )
     }

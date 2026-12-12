@@ -101,7 +101,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: Drive Bridge ${{ env.FRIENDLY }}
+          name: Drive Auto ${{ env.FRIENDLY }}
           body_path: RELEASE_NOTES.md
           target_commitish: ${{ github.sha }}
           files: Drive-Auto.apk

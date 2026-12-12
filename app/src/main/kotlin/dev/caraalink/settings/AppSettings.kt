@@ -174,7 +174,7 @@ object AppSettings {
             else -> AaAudioRoute.PHONE_DIRECT
         }
 
-    /** Checks Drive Bridge's own releases on GitHub. */
+    /** Checks Drive Auto's own releases on GitHub. */
     fun updateAutoCheck(context: Context): Boolean =
         prefs(context).getBoolean("update_auto_check", true)
 

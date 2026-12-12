@@ -1,4 +1,4 @@
-// Drive Bridge licence scan proxy (Cloudflare Worker).
+// Drive Auto licence scan proxy (Cloudflare Worker).
 // The app sends the licence photo here instead of to Gemini, so users need no API key of their own.
 // The Gemini key stays in this worker's secret GEMINI_KEY and never ships in the app.
 //

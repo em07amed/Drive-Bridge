@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Drive Bridge</string>
+    <string name="app_name" translatable="false">Drive Auto</string>
 
     <string name="car_waiting_title">Start Android Auto on your phone</string>
     <string name="car_waiting_body">Open Android Auto, tap ⋮, then Start head unit server.</string>
@@ -31,7 +31,7 @@
     <string name="home_choose_car">Choose another car</string>
     <string name="home_found_nearby">Found %1$s nearby</string>
     <string name="home_wifi_off_title">Turn on Wi-Fi</string>
-    <string name="home_wifi_off_body">Drive Bridge needs Wi-Fi on to reach your car. You don\'t have to join a network.</string>
+    <string name="home_wifi_off_body">Drive Auto needs Wi-Fi on to reach your car. You don\'t have to join a network.</string>
     <string name="home_wifi_settings">Wi-Fi settings</string>
     <string name="home_disconnect">Disconnect</string>
     <string name="home_send_logs">Send logs</string>
@@ -59,14 +59,14 @@
     <string name="setup_server_title">Start Android Auto\'s server</string>
     <string name="setup_server_body">Tap ⋮, then Start head unit server.</string>
     <string name="setup_car_title">Connect to your car</string>
-    <string name="setup_car_body">Plug in, then choose Drive Bridge and Always. Or connect without a cable.</string>
+    <string name="setup_car_body">Plug in, then choose Drive Auto and Always. Or connect without a cable.</string>
     <string name="nearby_title">Nearby cars</string>
     <string name="nearby_looking">Looking for your car…</string>
     <string name="nearby_tap">Tap to connect</string>
     <string name="nearby_your_car">Your car</string>
     <string name="nearby_hint">Not listed? Make sure the car screen is on and showing the phone-link page.</string>
     <string name="nearby_permission_title">Allow Nearby devices</string>
-    <string name="nearby_permission_body">Drive Bridge needs Nearby devices to find your car.</string>
+    <string name="nearby_permission_body">Drive Auto needs Nearby devices to find your car.</string>
     <string name="settings_wireless_car">Wireless car</string>
     <string name="settings_forget">Forget</string>
     <string name="settings_updates">Check for updates</string>
@@ -77,7 +77,7 @@
     <string name="help_tap_q">Android Auto needs a tap</string>
     <string name="help_tap_a">Android Auto\'s server stops when your phone restarts. Tap the notification, then ⋮ → Start head unit server.</string>
     <string name="help_ask_q">My phone asks which app to open</string>
-    <string name="help_ask_a">Choose Drive Bridge, then Always. It won\'t ask again.</string>
+    <string name="help_ask_a">Choose Drive Auto, then Always. It won\'t ask again.</string>
     <string name="help_setup_again">Run setup again</string>
     <string name="made_by">Developed by EK team</string>
     <string name="build_label">Version %1$s</string>
@@ -90,7 +90,7 @@
     <string name="fgs_stop">Stop</string>
     <string name="fgs_connected_wireless">Connected wirelessly to %1$s</string>
     <string name="fgs_reconnecting_wireless">Reconnecting to %1$s…</string>
-    <string name="wireless_open_to_reconnect">Open Drive Bridge to reconnect to %1$s</string>
+    <string name="wireless_open_to_reconnect">Open Drive Auto to reconnect to %1$s</string>
     <string name="ring_ready">Ready</string>
     <string name="ring_searching">Searching</string>
     <string name="ring_connecting">Connecting</string>
@@ -282,8 +282,8 @@
     <string name="crash_say_sent">If you need help, open the notification on the phone and send your location.</string>
     <string name="crash_sent_title">Message sent</string>
     <string name="crash_sent_text">Your location was sent to %1$s.</string>
-    <string name="crash_sms">Drive Bridge: the car may have had an accident at %1$s and the driver did not answer. Location: %2$s</string>
-    <string name="crash_sms_test">Drive Bridge (TEST, no accident): this is how a crash message looks, sent at %1$s. Location: %2$s</string>
+    <string name="crash_sms">Drive Auto: the car may have had an accident at %1$s and the driver did not answer. Location: %2$s</string>
+    <string name="crash_sms_test">Drive Auto (TEST, no accident): this is how a crash message looks, sent at %1$s. Location: %2$s</string>
     <string name="crash_sms_no_location">location unknown</string>
     <string name="trips_pick_day">📅 Pick a day</string>
     <string name="trips_all">Show all</string>
@@ -306,7 +306,7 @@
     <string name="license_scan_title">📷 Scan the car licence</string>
     <string name="license_scan_summary">Take a photo of the licence: it fills the renewal date, engine size and the car\'s details.</string>
     <string name="gemini_key_title">Gemini API key (for the licence scan)</string>
-    <string name="gemini_key_summary">Optional: your own key from aistudio.google.com. Without one, the app reads the licence through Drive Bridge.</string>
+    <string name="gemini_key_summary">Optional: your own key from aistudio.google.com. Without one, the app reads the licence through Drive Auto.</string>
     <string name="gemini_key_set">Set</string>
     <string name="license_need_key">Reading the Arabic licence needs a free Gemini API key. Get one from Google AI Studio, then paste it in "Gemini API key".</string>
     <string name="license_get_key">Get a key</string>

@@ -1,8 +1,8 @@
-# Drive Bridge
+# Drive Auto
 
 **Android Auto على شاشة عربيتك، ومعاه تنبيهات الطريق وقراءات العربية وسجل المشاوير والصيانة.**
 
-Drive Bridge بيشغّل Android Auto على شاشات العربيات اللي بتدعم بس CarbitLink (EasyConnection) أو QDLink، بكابل USB أو من غير كابل. وفوقه شريط صغير أعلى الشاشة فيه حد السرعة والطقس ومواعيد الصلاة وقراءات الموتور.
+Drive Auto بيشغّل Android Auto على شاشات العربيات اللي بتدعم بس CarbitLink (EasyConnection) أو QDLink، بكابل USB أو من غير كابل. وفوقه شريط صغير أعلى الشاشة فيه حد السرعة والطقس ومواعيد الصلاة وقراءات الموتور.
 
 ## المميزات
 
@@ -30,7 +30,7 @@ Drive Bridge بيشغّل Android Auto على شاشات العربيات الل
 1. اسمح بالإشعارات والموقع والمايك.
 2. فعّل وضع المطوّر في Android Auto: افتح إعدادات Android Auto ودوس على Version عشر مرات.
 3. من ⋮ اختار **Start head unit server**.
-4. **بكابل:** وصّل الموبايل في USB العربية واختار Drive Bridge و Always. **من غير كابل:** دوس "اتصل من غير كابل" واختار عربيتك.
+4. **بكابل:** وصّل الموبايل في USB العربية واختار Drive Auto و Always. **من غير كابل:** دوس "اتصل من غير كابل" واختار عربيتك.
 
 ## ملاحظات
 
@@ -42,7 +42,7 @@ Drive Bridge بيشغّل Android Auto على شاشات العربيات الل
 
 ## English
 
-Drive Bridge runs Android Auto on car screens that only support CarbitLink (EasyConnection) or QDLink mirroring, over USB or Wi-Fi Direct, and adds offline Egypt road alerts (speed limits, cameras, bumps, fuel stations), OBD readings and a car check, trip history with a driver score and charts, a maintenance log, car reminders, a licence scan, prayer times and crash detection. Arabic first, English included.
+Drive Auto runs Android Auto on car screens that only support CarbitLink (EasyConnection) or QDLink mirroring, over USB or Wi-Fi Direct, and adds offline Egypt road alerts (speed limits, cameras, bumps, fuel stations), OBD readings and a car check, trip history with a driver score and charts, a maintenance log, car reminders, a licence scan, prayer times and crash detection. Arabic first, English included.
 
 Download **Drive-Bridge.apk** from the [latest release](https://github.com/em07amed/Drive-Bridge/releases/latest). Needs Android 10+ with Android Auto.
 
@@ -52,4 +52,4 @@ Needs JDK 17 and the Android SDK: `./gradlew assembleDebug`. Release builds are 
 
 ## License
 
-GPL-3.0, see [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md). Android Auto is a trademark of Google LLC. Drive Bridge is not affiliated with Google or the makers of CarbitLink or QDLink.
+GPL-3.0, see [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md). Android Auto is a trademark of Google LLC. Drive Auto is not affiliated with Google or the makers of CarbitLink or QDLink.

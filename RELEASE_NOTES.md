@@ -1,6 +1,7 @@
-# Drive Bridge 2.2
+# Drive Auto 2.2
 
 ## العربي
+- **الاسم الجديد: Drive Auto** في كل حتة في الأبلكيشن وعلى الموبايل.
 - **مسح الرخصة من غير مفتاح:** مش محتاج تجيب مفتاح Gemini خلاص، الأبلكيشن بيقرا الرخصة لوحده. المفتاح في الإعدادات بقى اختياري. كل موبايل له 5 محاولات مسح في اليوم.
 - **تنبيه البطارية:** بقى يظهر بس لو الفولت نزل تحت 12.6 والموتور شغال، وفضل كده دقيقة كاملة. كده مش هيطلع تنبيه غلط على العربيات اللي بتقلّل الشحن لما البطارية تتملي.
 - **العداد من الـ OBD:** لو العربية بتدّي قراءة العداد، الأبلكيشن بياخدها لوحده وبتبقى هي الأساس (مكتوب جنبها "OBD"). لو العربية ما بتدّيهاش، اكتبه بإيدك والأبلكيشن يزوّد عليه مسافة المشاوير.
@@ -14,6 +15,7 @@
 - **اللغة:** الأبلكيشن بيمشي على لغة الموبايل من الأول، والإعداد بيوضّح اللغة اللي الأبلكيشن شغال بيها فعلاً. تقدر تختار عربي أو إنجليزي في أي وقت.
 
 ## English
+- **New name: Drive Auto** everywhere in the app and on the phone.
 - **Licence scan without a key:** you no longer need your own Gemini key; the app reads the licence by itself. The key in settings is now optional. Each phone gets 5 scans a day.
 - **Battery alert:** shown only when the voltage stays under 12.6 V with the engine running for a full minute, so no false alarms on cars that charge less once the battery is full.
 - **Odometer from OBD:** when the car gives its odometer, the app reads it and uses it first (marked "OBD"). When it doesn't, type it once and the app adds each drive.
