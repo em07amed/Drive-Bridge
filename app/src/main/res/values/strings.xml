@@ -513,7 +513,7 @@
     <string name="health_battery_low">Battery low</string>
     <string name="health_battery_low_tip">Under 12 V with the engine off: the battery is weak or was drained. Have it tested.</string>
     <string name="health_not_charging">Battery not charging</string>
-    <string name="health_not_charging_tip">Under 13 V with the engine running: the alternator or its belt may not be charging. Have the charging checked soon.</string>
+    <string name="health_not_charging_tip">Under 12.6 V for a minute with the engine running: the alternator or its belt may not be charging. Have the charging checked soon.</string>
     <string name="health_overcharging">Charging too high</string>
     <string name="health_overcharging_tip">Over 15 V with the engine running: the voltage regulator may be faulty, which can damage the battery. Have it checked.</string>
     <string name="health_check_engine">Check engine</string>

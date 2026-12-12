@@ -13,7 +13,8 @@ object CarHealth {
     const val COOLANT_HOT = 105.0
     const val OIL_HOT = 130.0
     const val BATTERY_LOW = 12.0
-    const val CHARGING_LOW = 13.0
+    /** Many new cars (smart charging) run 12.7–13 V when the battery is full; the OBD port also reads a bit low. */
+    const val CHARGING_LOW = 12.6
     const val CHARGING_HIGH = 15.0
     const val FUEL_LOW = 15.0
     const val TRIM_LIMIT = 25.0
@@ -40,5 +41,25 @@ object CarHealth {
             out += Issue(Kind.FUEL_MIXTURE, String.format(java.util.Locale.US, "%+.0f%%", st + lt))
         }
         return out
+    }
+
+    /** How long a finding must last, read after read, before it counts; the check-engine light counts at once. */
+    const val HOLD_MS = 60_000L
+
+    /**
+     * Keeps a finding only once it has been read without a break for [holdMs], so a dip while the
+     * engine starts, idles or the fan kicks in is not reported. Not thread safe; one per OBD link.
+     */
+    class Steady(private val holdMs: Long = HOLD_MS) {
+        private val since = HashMap<Kind, Long>()
+
+        fun filter(issues: List<Issue>, now: Long): List<Issue> {
+            val kinds = issues.map { it.kind }.toSet()
+            since.keys.retainAll(kinds)
+            return issues.filter { i ->
+                val first = since.getOrPut(i.kind) { now }
+                i.kind == Kind.CHECK_ENGINE || now - first >= holdMs
+            }
+        }
     }
 }

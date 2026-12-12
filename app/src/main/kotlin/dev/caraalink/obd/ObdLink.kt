@@ -190,6 +190,7 @@ object ObdLink {
         var mil = false
         var codes = emptyList<String>()
         var cycle = 0
+        val steady = CarHealth.Steady()
         var failures = 0
         while (running) {
             val started = System.currentTimeMillis()
@@ -238,7 +239,7 @@ object ObdLink {
                 at = System.currentTimeMillis(),
             )
             remember(latest)
-            CarHealthLog.record(ctx, CarHealth.check(latest), latest.at)
+            CarHealthLog.record(ctx, steady.filter(CarHealth.check(latest), latest.at), latest.at)
             cycle++
             val rest = 500 - (System.currentTimeMillis() - started)
             if (rest > 0) Thread.sleep(rest)

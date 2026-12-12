@@ -506,7 +506,7 @@
     <string name="health_battery_low">البطارية ضعيفة</string>
     <string name="health_battery_low_tip">أقل من 12 فولت والموتور مطفي: البطارية ضعيفة أو فضيت. اعملها اختبار.</string>
     <string name="health_not_charging">البطارية مش بتشحن</string>
-    <string name="health_not_charging_tip">أقل من 13 فولت والموتور شغال: ممكن الدينامو أو السير ما بيشحنوش. اكشف على الشحن قريب.</string>
+    <string name="health_not_charging_tip">أقل من 12.6 فولت لمدة دقيقة والموتور شغال: ممكن الدينامو أو السير ما بيشحنوش. اكشف على الشحن قريب.</string>
     <string name="health_overcharging">الشحن عالي</string>
     <string name="health_overcharging_tip">أكتر من 15 فولت والموتور شغال: ممكن منظّم الشحن بايظ، وده بيبوّظ البطارية. اكشف عليه.</string>
     <string name="health_check_engine">لمبة العطل</string>
