@@ -5,4 +5,4 @@ compatibility_date = "2026-12-01"
 # Create it once with: npx wrangler kv namespace create LIMITS, then paste its id here.
 [[kv_namespaces]]
 binding = "LIMITS"
-id = "PUT_KV_ID_HERE"
+id = "3fc9ecaf83c849068038854d70479e38"
