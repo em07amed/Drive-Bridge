@@ -30,6 +30,10 @@ android {
         versionName = "build-$build"
         buildConfigField("String", "GIT_SHA", "\"${gitSha()}\"")
         // The version shown to the driver ("Version 1.3"); bumped by hand with each release.
+        // The licence-scan proxy (server/scan-worker); empty url = users bring their own Gemini key.
+        val scan = java.util.Properties().apply { rootProject.file("scan.properties").takeIf { it.exists() }?.reader()?.use { load(it) } }
+        buildConfigField("String", "SCAN_URL", "\"${scan.getProperty("url", "").trim()}\"")
+        buildConfigField("String", "SCAN_TOKEN", "\"${scan.getProperty("token", "").trim()}\"")
         buildConfigField("String", "FRIENDLY_VERSION", "\"${rootProject.file("VERSION").readText().trim()}\"")
     }
 

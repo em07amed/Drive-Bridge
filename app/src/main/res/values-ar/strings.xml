@@ -299,7 +299,7 @@
     <string name="license_scan_title">📷 امسح رخصة العربية</string>
     <string name="license_scan_summary">صوّر الرخصة: بتملا ميعاد التجديد وسعة الموتور وبيانات العربية.</string>
     <string name="gemini_key_title">مفتاح Gemini (لمسح الرخصة)</string>
-    <string name="gemini_key_summary">مجاني من aistudio.google.com. الصورة بتروح لـ Google مرة واحدة عشان تتقري، ومش بتتحفظ.</string>
+    <string name="gemini_key_summary">اختياري: مفتاحك من aistudio.google.com. من غيره الأبلكيشن بيقرا الرخصة عن طريق Drive Bridge.</string>
     <string name="gemini_key_set">متحط</string>
     <string name="license_need_key">قراية الرخصة العربي محتاجة مفتاح Gemini مجاني. هاته من Google AI Studio وحطه في "مفتاح Gemini".</string>
     <string name="license_get_key">هات مفتاح</string>
@@ -541,4 +541,5 @@
     <string name="car_dates">مواعيد العربية</string>
     <string name="car_rescan">📷 امسح الرخصة تاني</string>
     <string name="svc_oil_card">تغيير الزيت</string>
+    <string name="license_limit">خلصت محاولات المسح النهارده. جرّب بكره.</string>
 </resources>

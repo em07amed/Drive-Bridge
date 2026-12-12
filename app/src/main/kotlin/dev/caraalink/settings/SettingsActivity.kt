@@ -89,7 +89,7 @@ class SettingsActivity : AppCompatActivity() {
         private fun startLicenceScan() {
             val ctx = requireContext()
             run {
-                if (AppSettings.geminiKey(ctx) == null) {
+                if (AppSettings.geminiKey(ctx) == null && !dev.caraalink.road.LicenseScanner.hasProxy()) {
                     androidx.appcompat.app.AlertDialog.Builder(ctx)
                         .setMessage(dev.caraalink.R.string.license_need_key)
                         .setPositiveButton(dev.caraalink.R.string.license_get_key) { _, _ ->
@@ -121,6 +121,7 @@ class SettingsActivity : AppCompatActivity() {
                         val msg = when ((e as? dev.caraalink.road.LicenseScanner.ScanError)?.reason) {
                             dev.caraalink.road.LicenseScanner.ScanError.Reason.BAD_KEY -> getString(dev.caraalink.R.string.license_bad_key)
                             dev.caraalink.road.LicenseScanner.ScanError.Reason.NOT_A_LICENCE -> getString(dev.caraalink.R.string.license_not_found)
+                            dev.caraalink.road.LicenseScanner.ScanError.Reason.LIMIT -> getString(dev.caraalink.R.string.license_limit)
                             else -> getString(dev.caraalink.R.string.license_network) + "\n" + (e.message ?: "")
                         }
                         androidx.appcompat.app.AlertDialog.Builder(ctx).setMessage(msg).setPositiveButton(android.R.string.ok, null).show()

@@ -21,7 +21,7 @@ import java.net.URL
 object LicenseScanner {
     /** Tried when the model list can't be read. Google renames models often, so the list comes first. */
     private val FALLBACK = listOf("gemini-flash-latest", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite")
-    private const val MAX_SIDE = 1600
+    private const val MAX_SIDE = 1400
 
     private const val PROMPT = """This is a photo of an Egyptian vehicle licence card (رخصة تسيير).
 Read it and answer with JSON only, using these keys (empty string or null when not on the card):
@@ -33,12 +33,51 @@ inspection_year (الفحص الفني, number).
 Convert every Arabic-Indic digit to 0-9. Do not include the owner's name."""
 
     class ScanError(val reason: Reason, message: String? = null) : Exception(message) {
-        enum class Reason { NO_KEY, BAD_KEY, NETWORK, NOT_A_LICENCE }
+        enum class Reason { NO_KEY, BAD_KEY, NETWORK, NOT_A_LICENCE, LIMIT }
     }
 
-    /** Blocking: call off the main thread. */
+    /** A random id for this install, so the proxy can limit scans per phone. Nothing else is sent about the phone. */
+    private fun installId(ctx: Context): String {
+        val p = ctx.getSharedPreferences("scan", Context.MODE_PRIVATE)
+        return p.getString("install_id", null) ?: java.util.UUID.randomUUID().toString().also { p.edit().putString("install_id", it).apply() }
+    }
+
+    /** Sends the photo to the scan proxy, which holds the Gemini key. */
+    private fun viaProxy(ctx: Context, jpeg: ByteArray): LicenseInfo {
+        val conn = (URL(dev.caraalink.BuildConfig.SCAN_URL.trimEnd('/') + "/scan").openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"
+            connectTimeout = 15_000
+            readTimeout = 60_000
+            doOutput = true
+            setRequestProperty("Content-Type", "image/jpeg")
+            setRequestProperty("x-app-token", dev.caraalink.BuildConfig.SCAN_TOKEN)
+            setRequestProperty("x-device-id", installId(ctx))
+        }
+        try {
+            conn.outputStream.use { it.write(jpeg) }
+            return when (conn.responseCode) {
+                in 200..299 -> fromJson(JSONObject(conn.inputStream.bufferedReader().readText()))
+                429 -> throw ScanError(ScanError.Reason.LIMIT)
+                else -> throw ScanError(ScanError.Reason.NETWORK, "HTTP ${conn.responseCode}")
+            }
+        } catch (e: ScanError) {
+            throw e
+        } catch (e: Exception) {
+            throw ScanError(ScanError.Reason.NETWORK, e.message)
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    /** True when the app can read a licence with no key of the driver's own (the scan proxy). */
+    fun hasProxy(): Boolean = dev.caraalink.BuildConfig.SCAN_URL.isNotBlank()
+
+    /** Blocking: call off the main thread. The driver's own key if set, else the proxy. */
     fun read(ctx: Context, photo: Uri, apiKey: String?): LicenseInfo {
-        if (apiKey.isNullOrBlank()) throw ScanError(ScanError.Reason.NO_KEY)
+        if (apiKey.isNullOrBlank()) {
+            if (!hasProxy()) throw ScanError(ScanError.Reason.NO_KEY)
+            return viaProxy(ctx, shrink(ctx, photo))
+        }
         val jpeg = shrink(ctx, photo)
         val body = JSONObject().put(
             "contents",
