@@ -691,7 +691,9 @@ object RoadAlerts {
         ServiceKind.OIL to R.string.svc_k_oil, ServiceKind.AIR_FILTER to R.string.svc_k_air, ServiceKind.AC_FILTER to R.string.svc_k_ac,
         ServiceKind.BRAKES to R.string.svc_k_brakes, ServiceKind.PLUGS to R.string.svc_k_plugs, ServiceKind.TIRES to R.string.svc_k_tires,
         ServiceKind.BATTERY to R.string.svc_k_battery, ServiceKind.COOLANT to R.string.svc_k_coolant, ServiceKind.GEARBOX_OIL to R.string.svc_k_gearbox,
-        ServiceKind.BELT to R.string.svc_k_belt, ServiceKind.SERVICE to R.string.svc_k_service, ServiceKind.OTHER to R.string.svc_k_other,
+        ServiceKind.BELT to R.string.svc_k_belt,
+        ServiceKind.FUEL_FILTER to R.string.svc_k_fuel_filter, ServiceKind.BRAKE_FLUID to R.string.svc_k_brake_fluid, ServiceKind.SHOCKS to R.string.svc_k_shocks, ServiceKind.ALIGNMENT to R.string.svc_k_alignment, ServiceKind.WIPERS to R.string.svc_k_wipers, ServiceKind.CLUTCH to R.string.svc_k_clutch, ServiceKind.BULBS to R.string.svc_k_bulbs, ServiceKind.SUSPENSION to R.string.svc_k_suspension,
+        ServiceKind.SERVICE to R.string.svc_k_service, ServiceKind.OTHER to R.string.svc_k_other,
     )
 
     private fun oilReminder(now: Long) {
@@ -788,7 +790,7 @@ object RoadAlerts {
         val ctx = app ?: return
         val at = last
         if (at != null) TripNotifier.saveParking(ctx, at, System.currentTimeMillis())
-        OilChange.addDriven(ctx, t.meters)
+        OilChange.addDriven(ctx, t.meters, t.startedAt)
         val cost = TripStats.cost(t.litres, AppSettings.fuelPrice(ctx))
         if (t.worthSummary) runCatching {
             TripLog.add(

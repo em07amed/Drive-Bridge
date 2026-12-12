@@ -3,7 +3,7 @@ package dev.caraalink.road
 import java.time.LocalDate
 
 /** Kinds of car work; the label is a string resource looked up by the screen. */
-enum class ServiceKind { OIL, AIR_FILTER, AC_FILTER, BRAKES, PLUGS, TIRES, BATTERY, COOLANT, GEARBOX_OIL, BELT, SERVICE, OTHER }
+enum class ServiceKind { OIL, AIR_FILTER, AC_FILTER, BRAKES, PLUGS, TIRES, BATTERY, COOLANT, GEARBOX_OIL, BELT, FUEL_FILTER, BRAKE_FLUID, SHOCKS, ALIGNMENT, WIPERS, CLUTCH, BULBS, SUSPENSION, SERVICE, OTHER }
 
 /**
  * One piece of car work. Done work has the [date] and [km] it was done at; planned work

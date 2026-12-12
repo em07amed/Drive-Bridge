@@ -368,6 +368,7 @@
     <string name="obd_l_ecu_volts">ECU voltage</string>
     <string name="obd_l_runtime">Engine running</string>
     <string name="obd_l_dist_cleared">Since codes cleared</string>
+    <string name="obd_l_odometer">Odometer</string>
     <string name="obd_l_dist_mil">Driven with check engine</string>
     <string name="obd_l_mil">Check engine</string>
     <string name="obd_l_codes">Trouble codes</string>
@@ -432,6 +433,14 @@
     <string name="svc_k_coolant">Coolant</string>
     <string name="svc_k_gearbox">Gearbox oil</string>
     <string name="svc_k_belt">Belt</string>
+    <string name="svc_k_fuel_filter">Fuel filter</string>
+    <string name="svc_k_brake_fluid">Brake fluid</string>
+    <string name="svc_k_shocks">Shock absorbers</string>
+    <string name="svc_k_alignment">Alignment and balancing</string>
+    <string name="svc_k_wipers">Wipers</string>
+    <string name="svc_k_clutch">Clutch</string>
+    <string name="svc_k_bulbs">Bulbs</string>
+    <string name="svc_k_suspension">Suspension</string>
     <string name="svc_k_service">Periodic service</string>
     <string name="svc_k_other">Other</string>
     <string name="svc_left">%1$s km left</string>
@@ -524,14 +533,6 @@
     <string name="health_mixture_tip">The engine is correcting the fuel mixture a lot (over 25%): often an air leak, a dirty air sensor or weak fuel pressure. Have it checked.</string>
     <string name="health_all_ok">All readings normal</string>
     <string name="health_never">No readings yet</string>
-    <string name="backup_export_title">💾 Export my data</string>
-    <string name="backup_export_summary">Trips, maintenance, car details and settings in one file, to move them to another phone or app.</string>
-    <string name="backup_import_title">📥 Import data</string>
-    <string name="backup_import_summary">Replace this app\'s data with an exported file.</string>
-    <string name="backup_exported">Exported.</string>
-    <string name="backup_import_confirm">This replaces all trips, maintenance, car details and settings here with the file\'s. Continue?</string>
-    <string name="backup_imported">Imported. Restarting…</string>
-    <string name="backup_import_failed">That file is not a Drive Bridge backup.</string>
     <string name="about_notices">Open-source notices</string>
     <string name="nav_home">Home</string>
     <string name="nav_trips">Trips</string>

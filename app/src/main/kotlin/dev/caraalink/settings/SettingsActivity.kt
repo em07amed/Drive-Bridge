@@ -25,42 +25,6 @@ class SettingsActivity : AppCompatActivity() {
 
     class RootPreferenceFragment : PreferenceFragmentCompat() {
 
-        private val exportTo = registerForActivityResult(
-            androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/json"),
-        ) { uri ->
-            if (uri == null) return@registerForActivityResult
-            val ctx = requireContext()
-            val ok = runCatching { Backup.export(ctx, uri) }
-            android.widget.Toast.makeText(
-                ctx, if (ok.isSuccess) getString(dev.caraalink.R.string.backup_exported) else ok.exceptionOrNull().toString(),
-                android.widget.Toast.LENGTH_LONG,
-            ).show()
-        }
-
-        private val importFrom = registerForActivityResult(
-            androidx.activity.result.contract.ActivityResultContracts.OpenDocument(),
-        ) { uri ->
-            if (uri == null) return@registerForActivityResult
-            val ctx = requireContext()
-            androidx.appcompat.app.AlertDialog.Builder(ctx)
-                .setMessage(dev.caraalink.R.string.backup_import_confirm)
-                .setPositiveButton(dev.caraalink.R.string.backup_import_title) { _, _ ->
-                    val ok = runCatching { Backup.import(ctx, uri) }
-                    if (ok.isSuccess) {
-                        android.widget.Toast.makeText(ctx, dev.caraalink.R.string.backup_imported, android.widget.Toast.LENGTH_LONG).show()
-                        // Start again so every screen and service reads the imported data.
-                        ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)?.let {
-                            startActivity(Intent.makeRestartActivityTask(it.component))
-                        }
-                        Runtime.getRuntime().exit(0)
-                    } else {
-                        android.widget.Toast.makeText(ctx, getString(dev.caraalink.R.string.backup_import_failed), android.widget.Toast.LENGTH_LONG).show()
-                    }
-                }
-                .setNegativeButton(android.R.string.cancel, null)
-                .show()
-        }
-
         private val takeLicence = registerForActivityResult(
             androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(),
         ) { r ->
@@ -73,6 +37,8 @@ class SettingsActivity : AppCompatActivity() {
         private fun setupLicense() {
             val ctx = requireContext()
             findPreference<androidx.preference.EditTextPreference>("gemini_key")?.apply {
+                // The app's own scan service reads the licence: no key to ask the driver for.
+                isVisible = !dev.caraalink.road.LicenseScanner.hasProxy()
                 setOnBindEditTextListener { it.inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD }
                 summaryProvider = Preference.SummaryProvider<androidx.preference.EditTextPreference> { p ->
                     if (p.text.isNullOrBlank()) getString(dev.caraalink.R.string.gemini_key_summary) else getString(dev.caraalink.R.string.gemini_key_set)
@@ -398,13 +364,6 @@ class SettingsActivity : AppCompatActivity() {
             }
             findPreference<Preference>("obd_live")?.setOnPreferenceClickListener {
                 startActivity(Intent(requireContext(), dev.caraalink.obd.ObdActivity::class.java)); true
-            }
-            findPreference<Preference>("backup_export")?.setOnPreferenceClickListener {
-                val day = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
-                exportTo.launch("drive-bridge-backup-$day.json"); true
-            }
-            findPreference<Preference>("backup_import")?.setOnPreferenceClickListener {
-                importFrom.launch(arrayOf("application/json", "application/octet-stream", "*/*")); true
             }
             findPreference<Preference>("trips_history")?.setOnPreferenceClickListener {
                 startActivity(android.content.Intent(requireContext(), dev.caraalink.road.TripsActivity::class.java))

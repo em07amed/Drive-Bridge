@@ -92,7 +92,7 @@ jobs:
       - name: Name the APK
         if: github.event_name == 'push' && github.ref == 'refs/heads/release'
         run: |
-          cp app/build/outputs/apk/release/app-release.apk Drive-Bridge.apk
+          cp app/build/outputs/apk/release/app-release.apk Drive-Auto.apk
           echo "FRIENDLY=$(cat VERSION)" >> "$GITHUB_ENV"
           rm -f app/release.jks keystore.properties
 
@@ -104,5 +104,5 @@ jobs:
           name: Drive Bridge ${{ env.FRIENDLY }}
           body_path: RELEASE_NOTES.md
           target_commitish: ${{ github.sha }}
-          files: Drive-Bridge.apk
+          files: Drive-Auto.apk
           make_latest: true

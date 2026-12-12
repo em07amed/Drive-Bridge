@@ -86,9 +86,13 @@ object OilChange {
         return set + p.getFloat("driven_since_odo_m", 0f) / 1000.0
     }
 
-    /** Adds a drive's distance. */
-    fun addDriven(ctx: Context, meters: Double) {
+    /**
+     * Adds a drive's distance, unless the car's odometer was read by OBD during that drive
+     * ([startedAt] on): then the OBD figure already counts it.
+     */
+    fun addDriven(ctx: Context, meters: Double, startedAt: Long) {
         val p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (p.getLong("odo_obd_at", 0) >= startedAt) return
         p.edit().putFloat("driven_since_odo_m", (p.getFloat("driven_since_odo_m", 0f) + meters).toFloat()).apply()
     }
 
@@ -96,6 +100,16 @@ object OilChange {
     fun odometerSet(ctx: Context) {
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putFloat("driven_since_odo_m", 0f).apply()
     }
+
+    /** The car's odometer as OBD read it: it replaces the typed one. */
+    fun fromObd(ctx: Context, km: Double) {
+        dev.caraalink.settings.AppSettings.setServiceOdometer(ctx, km)
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putFloat("driven_since_odo_m", 0f).putLong("odo_obd_at", System.currentTimeMillis()).apply()
+    }
+
+    /** When OBD last read the odometer, ms; 0 when it never did (the car doesn't give it, or no OBD). */
+    fun obdAt(ctx: Context): Long = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong("odo_obd_at", 0)
 
     /** Kilometres left, or null when the odometer or the last change isn't set. */
     fun remaining(ctx: Context): Double? {

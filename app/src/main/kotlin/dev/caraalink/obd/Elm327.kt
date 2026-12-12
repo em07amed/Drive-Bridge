@@ -28,9 +28,11 @@ object Elm327 {
     const val ECU_VOLTS = 0x42
     const val AMBIENT = 0x46
     const val OIL_TEMP = 0x5C
+    /** Odometer, km (newer cars only). */
+    const val ODOMETER = 0xA6
 
     /** Read only while the live readings screen is open. */
-    val EXTRA = listOf(SPEED, LOAD, THROTTLE, IAT, MAP, MAF, TIMING, STFT1, LTFT1, BARO, AMBIENT, OIL_TEMP, ECU_VOLTS, RUNTIME, DIST_MIL, DIST_CLEARED)
+    val EXTRA = listOf(SPEED, LOAD, THROTTLE, IAT, MAP, MAF, TIMING, STFT1, LTFT1, BARO, AMBIENT, OIL_TEMP, ECU_VOLTS, RUNTIME, DIST_MIL, DIST_CLEARED, ODOMETER)
 
     private val ERRORS = listOf(
         "NO DATA", "?", "STOPPED", "UNABLE TO CONNECT", "CAN ERROR", "BUS ERROR",
@@ -87,6 +89,7 @@ object Elm327 {
             BARO -> a() // kPa
             ECU_VOLTS -> ab()?.div(1000) // V
             AMBIENT, OIL_TEMP -> a()?.minus(40) // °C
+            ODOMETER -> if (d.size >= 4) ((d[0].toLong() shl 24) + (d[1] shl 16) + (d[2] shl 8) + d[3]) / 10.0 else null // km
             else -> null
         }
     }

@@ -87,6 +87,14 @@ private val KIND_ICONS = mapOf(
     ServiceKind.COOLANT to R.drawable.part_coolant,
     ServiceKind.GEARBOX_OIL to R.drawable.part_gearbox,
     ServiceKind.BELT to R.drawable.part_belt,
+    ServiceKind.FUEL_FILTER to R.drawable.part_fuel_filter,
+    ServiceKind.BRAKE_FLUID to R.drawable.part_brake_fluid,
+    ServiceKind.SHOCKS to R.drawable.part_shocks,
+    ServiceKind.ALIGNMENT to R.drawable.part_alignment,
+    ServiceKind.WIPERS to R.drawable.part_wipers,
+    ServiceKind.CLUTCH to R.drawable.part_clutch,
+    ServiceKind.BULBS to R.drawable.part_bulbs,
+    ServiceKind.SUSPENSION to R.drawable.part_suspension,
     ServiceKind.SERVICE to R.drawable.part_service,
     ServiceKind.OTHER to R.drawable.part_other,
 )
@@ -113,6 +121,14 @@ private val KIND_NAMES = mapOf(
     ServiceKind.COOLANT to R.string.svc_k_coolant,
     ServiceKind.GEARBOX_OIL to R.string.svc_k_gearbox,
     ServiceKind.BELT to R.string.svc_k_belt,
+    ServiceKind.FUEL_FILTER to R.string.svc_k_fuel_filter,
+    ServiceKind.BRAKE_FLUID to R.string.svc_k_brake_fluid,
+    ServiceKind.SHOCKS to R.string.svc_k_shocks,
+    ServiceKind.ALIGNMENT to R.string.svc_k_alignment,
+    ServiceKind.WIPERS to R.string.svc_k_wipers,
+    ServiceKind.CLUTCH to R.string.svc_k_clutch,
+    ServiceKind.BULBS to R.string.svc_k_bulbs,
+    ServiceKind.SUSPENSION to R.string.svc_k_suspension,
     ServiceKind.SERVICE to R.string.svc_k_service,
     ServiceKind.OTHER to R.string.svc_k_other,
 )
@@ -198,7 +214,7 @@ private fun Screen() {
                 }
                 Spacer(Modifier.height(8.dp))
                 val lastOil = Maintenance.lastOil(all)
-                NumberRow(stringResource(R.string.svc_odometer), odo?.let { km(it.roundToInt()) }) { askNumber = 0 }
+                NumberRow(stringResource(R.string.svc_odometer), odo?.let { km(it.roundToInt()) + if (OilChange.obdAt(ctx) > 0) "  · OBD" else "" }) { askNumber = 0 }
                 NumberRow(
                     stringResource(R.string.svc_last_oil),
                     AppSettings.serviceLastOilKm(ctx)?.let { km(it) + (lastOil?.date?.let { d -> " • $d" } ?: "") },

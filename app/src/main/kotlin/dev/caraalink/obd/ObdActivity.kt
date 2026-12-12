@@ -178,6 +178,7 @@ private fun tiles(r: ObdReading): List<Tile> {
     add(R.string.obd_l_ecu_volts, Elm327.ECU_VOLTS, { f(it, 1) + " V" })
     add(R.string.obd_l_runtime, Elm327.RUNTIME, { val s = it.toInt(); String.format(Locale.US, "%d:%02d", s / 60, s % 60) })
     add(R.string.obd_l_dist_cleared, Elm327.DIST_CLEARED, { f(it) + " km" })
+    add(R.string.obd_l_odometer, Elm327.ODOMETER, { String.format(java.util.Locale.US, "%,d km", it.toLong()) })
     add(R.string.obd_l_dist_mil, Elm327.DIST_MIL, { f(it) + " km" }, { it > 0 })
     out += Tile(R.string.obd_l_mil, if (r.mil) "⚠ ON" else "OFF", if (r.mil) Dash.Red else Dash.Teal)
     out += Tile(R.string.obd_l_codes, if (r.codes.isEmpty()) "0" else r.codes.joinToString(" "), if (r.codes.isEmpty()) Dash.Teal else Dash.Red)

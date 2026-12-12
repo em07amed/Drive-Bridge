@@ -72,12 +72,10 @@ Convert every Arabic-Indic digit to 0-9. Do not include the owner's name."""
     /** True when the app can read a licence with no key of the driver's own (the scan proxy). */
     fun hasProxy(): Boolean = dev.caraalink.BuildConfig.SCAN_URL.isNotBlank()
 
-    /** Blocking: call off the main thread. The driver's own key if set, else the proxy. */
+    /** Blocking: call off the main thread. The app's scan service when it has one, else the driver's own key. */
     fun read(ctx: Context, photo: Uri, apiKey: String?): LicenseInfo {
-        if (apiKey.isNullOrBlank()) {
-            if (!hasProxy()) throw ScanError(ScanError.Reason.NO_KEY)
-            return viaProxy(ctx, shrink(ctx, photo))
-        }
+        if (hasProxy()) return viaProxy(ctx, shrink(ctx, photo))
+        if (apiKey.isNullOrBlank()) throw ScanError(ScanError.Reason.NO_KEY)
         val jpeg = shrink(ctx, photo)
         val body = JSONObject().put(
             "contents",

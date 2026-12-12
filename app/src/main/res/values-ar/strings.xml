@@ -361,6 +361,7 @@
     <string name="obd_l_ecu_volts">جهد الكمبيوتر</string>
     <string name="obd_l_runtime">الموتور شغال من</string>
     <string name="obd_l_dist_cleared">من آخر مسح للأعطال</string>
+    <string name="obd_l_odometer">العداد</string>
     <string name="obd_l_dist_mil">مشيت ولمبة العطل منورة</string>
     <string name="obd_l_mil">لمبة العطل</string>
     <string name="obd_l_codes">أكواد الأعطال</string>
@@ -425,6 +426,14 @@
     <string name="svc_k_coolant">مية الرادياتير</string>
     <string name="svc_k_gearbox">زيت فتيس</string>
     <string name="svc_k_belt">سير</string>
+    <string name="svc_k_fuel_filter">فلتر بنزين</string>
+    <string name="svc_k_brake_fluid">زيت فرامل</string>
+    <string name="svc_k_shocks">مساعدين</string>
+    <string name="svc_k_alignment">ترصيص وزوايا</string>
+    <string name="svc_k_wipers">مساحات</string>
+    <string name="svc_k_clutch">دبرياج</string>
+    <string name="svc_k_bulbs">لمبات</string>
+    <string name="svc_k_suspension">عفشة</string>
     <string name="svc_k_service">صيانة دورية</string>
     <string name="svc_k_other">حاجة تانية</string>
     <string name="svc_left">فاضل %1$s كم</string>
@@ -517,14 +526,6 @@
     <string name="health_mixture_tip">الموتور بيعدّل الخلط كتير (أكتر من 25%): غالباً تسريب هوا، أو حساس هوا وسخ، أو ضغط بنزين ضعيف. اكشف عليه.</string>
     <string name="health_all_ok">كل القراءات طبيعية</string>
     <string name="health_never">لسه مفيش قراءات</string>
-    <string name="backup_export_title">💾 صدّر بياناتي</string>
-    <string name="backup_export_summary">المشاوير والصيانة وبيانات العربية والإعدادات في ملف واحد، تنقلهم لموبايل أو أبلكيشن تاني.</string>
-    <string name="backup_import_title">📥 استورد البيانات</string>
-    <string name="backup_import_summary">تحط بيانات ملف متصدّر مكان بيانات الأبلكيشن ده.</string>
-    <string name="backup_exported">اتصدّرت.</string>
-    <string name="backup_import_confirm">ده هيحط المشاوير والصيانة وبيانات العربية والإعدادات اللي في الملف مكان اللي هنا. تكمل؟</string>
-    <string name="backup_imported">اتنقلت. الأبلكيشن هيفتح من جديد…</string>
-    <string name="backup_import_failed">الملف ده مش نسخة من Drive Bridge.</string>
     <string name="about_notices">إشعارات المصادر المفتوحة</string>
     <string name="nav_home">الرئيسية</string>
     <string name="nav_trips">المشاوير</string>

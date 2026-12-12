@@ -175,7 +175,7 @@ object ObdLink {
 
         // Which PIDs the car answers, for the fuel method. The first request also finds the protocol (slow).
         val supported = HashSet<Int>()
-        for (base in listOf(0x00, 0x20, 0x40)) {
+        for (base in listOf(0x00, 0x20, 0x40, 0x60, 0x80, 0xA0)) {
             val r = io.ask("01%02X".format(base), 8_000)
             val got = Elm327.supported(r, base)
             supported += got
@@ -219,6 +219,14 @@ object ObdLink {
                     mil = status.first
                     codes = if (status.second > 0 || mil) Dtc.parse(io.ask("03", 3_000)) else emptyList()
                     saveCodes(ctx, codes)
+                }
+                // The car's own odometer, when it gives it: it wins over the typed one.
+                if (Elm327.ODOMETER in supported) {
+                    Elm327.mode01(io.ask("01A6"), Elm327.ODOMETER)?.let { Elm327.decode(Elm327.ODOMETER, it) }
+                        ?.takeIf { it > 0 }?.let { km ->
+                            values[Elm327.ODOMETER] = km
+                            dev.caraalink.road.OilChange.fromObd(ctx, km)
+                        }
                 }
             }
             // Ignition off: the adapter still answers but the ECU doesn't.
