@@ -66,16 +66,24 @@ class ObdActivity : ComponentActivity() {
 }
 
 /** One line the live chart can draw: how to get its value from a reading, and how to show it. */
-private enum class Series(val label: Int, val unit: String, val digits: Int, val pick: (ObdReading) -> Double?) {
-    COOLANT(R.string.obd_l_coolant, "°", 0, { it.coolantC }),
-    RPM(R.string.obd_l_rpm, "", 0, { it.rpm }),
-    SPEED(R.string.obd_l_speed, " km/h", 0, { it.values[Elm327.SPEED] }),
-    FLOW(R.string.obd_l_flow, " L/h", 2, { it.lph }),
-    BATTERY(R.string.obd_l_battery, " V", 1, { it.volts }),
-    LOAD(R.string.obd_l_load, "%", 0, { it.values[Elm327.LOAD] }),
-    THROTTLE(R.string.obd_l_throttle, "%", 0, { it.values[Elm327.THROTTLE] }),
-    INTAKE(R.string.obd_l_intake, "°", 0, { it.values[Elm327.IAT] }),
+/** [span]: the least height the chart shows, so small wobbles stay small instead of filling it. */
+private enum class Series(val label: Int, val unit: String, val digits: Int, val span: Double, val pick: (ObdReading) -> Double?) {
+    COOLANT(R.string.obd_l_coolant, "°", 0, 40.0, { it.coolantC }),
+    RPM(R.string.obd_l_rpm, "", 0, 2000.0, { it.rpm }),
+    SPEED(R.string.obd_l_speed, " km/h", 0, 60.0, { it.values[Elm327.SPEED] }),
+    FLOW(R.string.obd_l_flow, " L/h", 2, 4.0, { it.lph }),
+    BATTERY(R.string.obd_l_battery, " V", 1, 3.0, { it.volts }),
+    LOAD(R.string.obd_l_load, "%", 0, 60.0, { it.values[Elm327.LOAD] }),
+    THROTTLE(R.string.obd_l_throttle, "%", 0, 60.0, { it.values[Elm327.THROTTLE] }),
+    INTAKE(R.string.obd_l_intake, "°", 0, 30.0, { it.values[Elm327.IAT] }),
 }
+
+/** Each value averaged with its neighbours, so the line shows the trend, not every jitter. */
+private fun smooth(points: List<Pair<Long, Double>>, k: Int = 4): List<Pair<Long, Double>> =
+    points.indices.map { i ->
+        val from = maxOf(0, i - k); val to = minOf(points.lastIndex, i + k)
+        points[i].first to (from..to).sumOf { points[it].second } / (to - from + 1)
+    }
 
 /** The chosen reading over the last ten minutes: a line with its latest, lowest and highest value. */
 @Composable
@@ -115,29 +123,42 @@ private fun LiveChart(history: List<ObdReading>, latest: ObdReading) {
             )
         }
         Spacer(Modifier.height(8.dp))
-        androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(160.dp)) {
-            val grid = Dash.TileBorder
-            for (i in 0..3) {
-                val y = size.height * i / 3f
-                drawLine(grid, androidx.compose.ui.geometry.Offset(0f, y), androidx.compose.ui.geometry.Offset(size.width, y), 1f)
-            }
-            if (points.size < 2) return@Canvas
-            val t0 = points.first().first
-            val span = (points.last().first - t0).coerceAtLeast(1L).toFloat()
-            val min = lo!!
-            val range = (hi!! - min).takeIf { it > 1e-6 } ?: 1.0
+        // A calm line: smoothed, a sensible height per reading, one soft curve and no grid.
+        val calm = smooth(points)
+        androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(140.dp)) {
+            drawLine(Dash.TileBorder, androidx.compose.ui.geometry.Offset(0f, size.height), androidx.compose.ui.geometry.Offset(size.width, size.height), 1f)
+            if (calm.size < 2) return@Canvas
+            val t0 = calm.first().first
+            val tspan = (calm.last().first - t0).coerceAtLeast(1L).toFloat()
+            val cLo = calm.minOf { it.second }; val cHi = calm.maxOf { it.second }
+            val range = maxOf(cHi - cLo, series.span)
+            val min = (cLo + cHi) / 2 - range / 2
             fun at(p: Pair<Long, Double>) = androidx.compose.ui.geometry.Offset(
-                (p.first - t0) / span * size.width,
-                size.height - ((p.second - min) / range).toFloat() * size.height * 0.9f - size.height * 0.05f,
+                (p.first - t0) / tspan * size.width,
+                size.height - ((p.second - min) / range).toFloat() * size.height * 0.8f - size.height * 0.1f,
             )
-            val line = androidx.compose.ui.graphics.Path()
-            points.forEachIndexed { i, p -> val o = at(p); if (i == 0) line.moveTo(o.x, o.y) else line.lineTo(o.x, o.y) }
-            val fill = androidx.compose.ui.graphics.Path().apply {
-                addPath(line); lineTo(size.width, size.height); lineTo(0f, size.height); close()
+            val pts = calm.map { at(it) }
+            val line = androidx.compose.ui.graphics.Path().apply {
+                moveTo(pts[0].x, pts[0].y)
+                for (i in 1 until pts.size) {
+                    val p = pts[i - 1]; val q = pts[i]; val mx = (p.x + q.x) / 2
+                    cubicTo(mx, p.y, mx, q.y, q.x, q.y)
+                }
             }
-            drawPath(fill, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Dash.Teal.copy(alpha = 0.35f), Color.Transparent)))
-            drawPath(line, Dash.Teal, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 3.dp.toPx()))
-            drawCircle(Dash.Teal, 4.dp.toPx(), at(points.last()))
+            val fill = androidx.compose.ui.graphics.Path().apply {
+                addPath(line); lineTo(pts.last().x, size.height); lineTo(pts[0].x, size.height); close()
+            }
+            drawPath(fill, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Dash.Teal.copy(alpha = 0.18f), Color.Transparent)))
+            drawPath(
+                line, Dash.Teal,
+                style = androidx.compose.ui.graphics.drawscope.Stroke(
+                    width = 2.dp.toPx(),
+                    cap = androidx.compose.ui.graphics.StrokeCap.Round,
+                    join = androidx.compose.ui.graphics.StrokeJoin.Round,
+                ),
+            )
+            drawCircle(Dash.Teal.copy(alpha = 0.25f), 7.dp.toPx(), pts.last())
+            drawCircle(Dash.Teal, 3.5f.dp.toPx(), pts.last())
         }
         val minutes = points.takeIf { it.size >= 2 }?.let { ((it.last().first - it.first().first) / 60_000).toInt() } ?: 0
         Text(stringResource(R.string.obd_chart_window, maxOf(minutes, 1)), color = Dash.Muted, fontSize = 11.sp)
