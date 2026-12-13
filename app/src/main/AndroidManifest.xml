@@ -7,6 +7,7 @@
     <uses-feature android:name="android.hardware.usb.accessory" android:required="true" />
 
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Crash detection: the message to the driver's chosen number (off until they turn it on). -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />

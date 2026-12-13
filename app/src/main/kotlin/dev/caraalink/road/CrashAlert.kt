@@ -70,9 +70,53 @@ object CrashAlert {
         return m
     }
 
-    /** "Are you OK?" on the phone, with an "I'm OK" button. */
+    // The alarm: on the alarm stream, so it is heard even with the phone on silent or vibrate.
+    private var ringing: android.media.Ringtone? = null
+    private val stopper = android.os.Handler(android.os.Looper.getMainLooper())
+
+    private fun alarm(ctx: Context, forMs: Long) {
+        silence(ctx)
+        runCatching {
+            val uri = android.media.RingtoneManager.getActualDefaultRingtoneUri(ctx, android.media.RingtoneManager.TYPE_ALARM)
+                ?: android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM)
+                ?: android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION)
+            ringing = android.media.RingtoneManager.getRingtone(ctx, uri)?.apply {
+                audioAttributes = android.media.AudioAttributes.Builder()
+                    .setUsage(android.media.AudioAttributes.USAGE_ALARM)
+                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) isLooping = true
+                play()
+            }
+        }
+        runCatching {
+            val v = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                ctx.getSystemService(android.os.VibratorManager::class.java)?.defaultVibrator
+            } else {
+                @Suppress("DEPRECATION") ctx.getSystemService(android.os.Vibrator::class.java)
+            }
+            v?.vibrate(android.os.VibrationEffect.createWaveform(longArrayOf(0, 600, 400), 1))
+        }
+        stopper.postDelayed({ silence(ctx) }, forMs)
+    }
+
+    private fun silence(ctx: Context) {
+        stopper.removeCallbacksAndMessages(null)
+        runCatching { ringing?.stop() }
+        ringing = null
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                ctx.getSystemService(android.os.VibratorManager::class.java)?.defaultVibrator?.cancel()
+            } else {
+                @Suppress("DEPRECATION") ctx.getSystemService(android.os.Vibrator::class.java)?.cancel()
+            }
+        }
+    }
+
+    /** "Are you OK?" on the phone, with an "I'm OK" button, and an alarm until it is answered. */
     fun ask(context: Context) {
         val ctx = AppSettings.localized(context)
+        alarm(context.applicationContext, CrashLogic.ANSWER_MS)
         val m = channel(ctx) ?: return
         val ok = PendingIntent.getBroadcast(
             ctx, 0, Intent(ACTION_OK).setPackage(ctx.packageName),
@@ -94,6 +138,7 @@ object CrashAlert {
     }
 
     fun clear(ctx: Context) {
+        silence(ctx.applicationContext)
         ctx.getSystemService(NotificationManager::class.java)?.cancel(NOTIFICATION_ID)
     }
 
@@ -154,6 +199,8 @@ object CrashAlert {
     /** No answer: "Send my location" (opens the ready message) and "Call" on the phone. */
     fun needHelp(context: Context, at: LatLon?, test: Boolean = false) {
         val ctx = AppSettings.localized(context)
+        // No answer: ring again for a while, so someone nearby hears it too.
+        alarm(context.applicationContext, 30_000)
         val m = channel(ctx) ?: return
         val send = composeIntent(ctx, at, test) ?: return
         val number = AppSettings.crashContact(ctx).orEmpty()
