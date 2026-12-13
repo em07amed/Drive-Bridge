@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -78,12 +79,21 @@ private enum class Series(val label: Int, val unit: String, val digits: Int, val
     INTAKE(R.string.obd_l_intake, "°", 0, 30.0, { it.values[Elm327.IAT] }),
 }
 
-/** Each value averaged with its neighbours, so the line shows the trend, not every jitter. */
-private fun smooth(points: List<Pair<Long, Double>>, k: Int = 4): List<Pair<Long, Double>> =
-    points.indices.map { i ->
-        val from = maxOf(0, i - k); val to = minOf(points.lastIndex, i + k)
-        points[i].first to (from..to).sumOf { points[it].second } / (to - from + 1)
+/**
+ * The trend, not every jitter: the readings averaged into [buckets] equal slices of time, then
+ * each slice softened with its neighbours. Ten minutes become about 20 gentle points.
+ */
+private fun smooth(points: List<Pair<Long, Double>>, buckets: Int = 20): List<Pair<Long, Double>> {
+    if (points.size < 3) return points
+    val t0 = points.first().first
+    val span = (points.last().first - t0).coerceAtLeast(1L)
+    val avg = points.groupBy { ((it.first - t0) * buckets / (span + 1)).toInt() }.toSortedMap()
+        .map { (_, ps) -> ps.sumOf { it.first } / ps.size to ps.sumOf { it.second } / ps.size }
+    return avg.indices.map { i ->
+        val from = maxOf(0, i - 1); val to = minOf(avg.lastIndex, i + 1)
+        avg[i].first to (from..to).sumOf { avg[it].second } / (to - from + 1)
     }
+}
 
 /** The chosen reading over the last ten minutes: a line with its latest, lowest and highest value. */
 @Composable
@@ -100,13 +110,17 @@ private fun LiveChart(history: List<ObdReading>, latest: ObdReading) {
             .border(1.dp, Dash.TileBorder, RoundedCornerShape(16.dp))
             .padding(14.dp),
     ) {
-        androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        // Plain text tabs: the chosen one green and bold, the rest muted.
+        androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
             items(available.size) { i ->
                 val s = available[i]
-                androidx.compose.material3.FilterChip(
-                    selected = s == series,
-                    onClick = { chosen = s },
-                    label = { Text(stringResource(s.label), fontSize = 12.sp) },
+                val on = s == series
+                Text(
+                    stringResource(s.label),
+                    color = if (on) Dash.Teal else Dash.Muted,
+                    fontSize = 13.sp,
+                    fontWeight = if (on) FontWeight.Bold else FontWeight.Normal,
+                    modifier = Modifier.clickable { chosen = s }.padding(vertical = 4.dp),
                 )
             }
         }
