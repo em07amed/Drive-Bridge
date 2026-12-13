@@ -31,6 +31,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -83,7 +85,7 @@ fun TripCharts(all: List<TripRecord>) {
     var period by remember { mutableStateOf(Period.DAY) }
     var metric by remember { mutableStateOf(Metric.KM) }
     val zone = ZoneId.systemDefault()
-    val count = if (period == Period.DAY) 14 else 12
+    val count = when (period) { Period.DAY -> 7; Period.WEEK -> 8; Period.MONTH -> 6 }
     val buckets = remember(all, period) { TripStats.buckets(all, period, count, LocalDate.now(zone), zone) }
     val values = buckets.map { metric.of(it) }
     val labelFmt = remember(period) {
@@ -101,42 +103,55 @@ fun TripCharts(all: List<TripRecord>) {
                 FilterChip(selected = m == metric, onClick = { metric = m }, label = { Text(stringResource(m.label), fontSize = 12.sp) })
             }
         }
+        // A calm bar chart: the picked bar (the latest by default) is bright and its value is the
+        // headline; the others are soft. No grid, no numbers on every bar. Tap a bar to pick it.
+        var picked by remember(period, metric) { mutableStateOf(values.lastIndex) }
+        val sel = picked.coerceIn(0, values.lastIndex)
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Dash.Tile)
-                .border(1.dp, Dash.TileBorder, RoundedCornerShape(16.dp)).padding(12.dp),
+                .border(1.dp, Dash.TileBorder, RoundedCornerShape(16.dp)).padding(16.dp),
         ) {
+            val dateFmt = remember(period) {
+                DateTimeFormatter.ofPattern(if (period == Period.MONTH) "MMMM yyyy" else "EEEE d MMMM", Locale.getDefault())
+            }
+            Text(values[sel]?.takeIf { it > 0 }?.let { metric.fmt(it) } ?: "—", color = Dash.Teal, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
+            Text(
+                stringResource(metric.label) + " · " + dateFmt.format(buckets[sel].start),
+                color = Dash.Muted, fontSize = 12.sp,
+            )
+            Spacer(Modifier.height(14.dp))
             val max = values.filterNotNull().maxOrNull()?.takeIf { it > 0 } ?: 1.0
             val top = if (metric == Metric.SCORE) 100.0 else max
             val labels = buckets.map { labelFmt.format(it.start) }
-            Canvas(Modifier.fillMaxWidth().height(200.dp)) {
-                val n = values.size
-                val labelH = 18.dp.toPx()
-                val valueH = 14.dp.toPx()
-                val chartH = size.height - labelH - valueH
+            val n = values.size
+            Canvas(
+                Modifier.fillMaxWidth().height(150.dp).pointerInput(n) {
+                    detectTapGestures { o -> picked = (o.x / (size.width.toFloat() / n)).toInt().coerceIn(0, n - 1) }
+                },
+            ) {
+                val labelH = 20.dp.toPx()
+                val chartH = size.height - labelH
                 val slot = size.width / n
-                val barW = slot * 0.62f
+                val barW = minOf(slot * 0.42f, 18.dp.toPx())
                 val paint = android.graphics.Paint().apply {
                     isAntiAlias = true
                     textAlign = android.graphics.Paint.Align.CENTER
-                    textSize = 9.sp.toPx()
-                }
-                for (i in 0..2) {
-                    val y = valueH + chartH * i / 2f
-                    drawLine(Dash.TileBorder, Offset(0f, y), Offset(size.width, y), 1f)
+                    textSize = 10.sp.toPx()
                 }
                 values.forEachIndexed { i, v ->
                     val cx = slot * i + slot / 2
-                    if (v != null && v > 0) {
-                        val h = (v / top).toFloat() * chartH
-                        val color = if (metric == Metric.SCORE) scoreColor(v.roundToInt()) else Dash.Teal
-                        drawRoundRect(color, Offset(cx - barW / 2, valueH + chartH - h), Size(barW, h), CornerRadius(4.dp.toPx()))
-                        if (n <= 14) {
-                            paint.color = android.graphics.Color.rgb(0xF2, 0xF5, 0xF3)
-                            drawContext.canvas.nativeCanvas.drawText(metric.fmt(v), cx, valueH + chartH - h - 3.dp.toPx(), paint)
-                        }
+                    val on = i == sel
+                    // Empty: a small stub, so the day still shows.
+                    val h = if (v != null && v > 0) maxOf((v / top).toFloat() * chartH, barW) else 4.dp.toPx()
+                    val color = when {
+                        v == null || v <= 0 -> Dash.TileBorder
+                        on -> Dash.Teal
+                        else -> Dash.Teal.copy(alpha = 0.28f)
                     }
-                    paint.color = android.graphics.Color.rgb(0x8E, 0x9A, 0x92)
-                    if (n <= 12 || i % 2 == 1) drawContext.canvas.nativeCanvas.drawText(labels[i], cx, size.height - 4.dp.toPx(), paint)
+                    drawRoundRect(color, Offset(cx - barW / 2, chartH - h), Size(barW, h), CornerRadius(barW / 2))
+                    paint.color = if (on) android.graphics.Color.rgb(0xF2, 0xF5, 0xF3) else android.graphics.Color.rgb(0x8E, 0x9A, 0x92)
+                    paint.isFakeBoldText = on
+                    drawContext.canvas.nativeCanvas.drawText(labels[i], cx, size.height - 4.dp.toPx(), paint)
                 }
             }
         }
