@@ -288,9 +288,20 @@ object AppSettings {
     fun roadReportParked(context: Context): Boolean =
         prefs(context).getBoolean("road_report_parked", true)
 
-    /** Language of spoken alerts: "ar" (default), "en", or "app" (the app's language). */
+    /** Language of spoken alerts: "app" (default: the app's language, so the phone's), "ar" or "en". */
     fun roadVoiceLanguage(context: Context): String =
-        prefs(context).getString("road_voice_language", "ar") ?: "ar"
+        prefs(context).getString("road_voice_language", "app") ?: "app"
+
+    /** The language the app is shown in: the one picked in settings, else the phone's. */
+    fun appLocale(): java.util.Locale =
+        androidx.appcompat.app.AppCompatDelegate.getApplicationLocales()[0]
+            ?: android.content.res.Resources.getSystem().configuration.locales[0]
+
+    /** [context] in the app's language, for text written outside an activity (notifications, messages). */
+    fun localized(context: Context): Context =
+        context.createConfigurationContext(
+            android.content.res.Configuration(context.resources.configuration).apply { setLocale(appLocale()) },
+        )
 
     /** Outside temperature and city on the car screen. */
     fun roadShowWeather(context: Context): Boolean =
@@ -369,6 +380,10 @@ object AppSettings {
      */
     fun applyLanguage(context: Context) {
         val p = prefs(context)
+        if (!p.getBoolean("voice_follow_app_v1", false)) {
+            // Alerts used to be Arabic whatever the language: now they follow the app, once.
+            p.edit().remove("road_voice_language").putBoolean("voice_follow_app_v1", true).apply()
+        }
         if (!p.getBoolean("lang_follow_phone_v1", false)) {
             p.edit().remove("app_language").putBoolean("lang_follow_phone_v1", true).apply()
             setAppLanguage(context, "system")

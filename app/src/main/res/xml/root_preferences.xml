@@ -210,7 +210,7 @@
             android:title="@string/road_voice_language_title"
             android:entries="@array/road_voice_language_entries"
             android:entryValues="@array/road_voice_language_values"
-            android:defaultValue="ar"
+            android:defaultValue="app"
             app:useSimpleSummaryProvider="true" />
         <SwitchPreferenceCompat
             android:key="road_report_parked"

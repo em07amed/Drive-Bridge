@@ -1238,14 +1238,14 @@ object RoadAlerts {
             logger?.log("TTS init failed ($status) -- beeps only")
             return
         }
-        // Speak in the alert language (Arabic by default, whatever the phone's language),
+        // Speak in the alert language (the app's by default, so the phone's),
         // with the sentences from that language's strings. No Arabic voice installed:
         // English, and a note saying how to add the Arabic one.
         fun ok(r: Int) = r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED
         var lang = when (AppSettings.roadVoiceLanguage(ctx)) {
             "en" -> Locale.ENGLISH
-            "app" -> ctx.resources.configuration.locales[0]
-            else -> Locale("ar", "EG")
+            "ar" -> Locale("ar", "EG")
+            else -> AppSettings.appLocale()
         }
         var good = ok(t.setLanguage(lang))
         if (!good && lang.language == "ar") {

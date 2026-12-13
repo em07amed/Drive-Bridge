@@ -113,14 +113,14 @@
         <item>off</item>
     </string-array>
     <string-array name="road_voice_language_entries">
+        <item>@string/road_voice_language_app</item>
         <item>العربي</item>
         <item>English</item>
-        <item>@string/road_voice_language_app</item>
     </string-array>
     <string-array name="road_voice_language_values">
+        <item>app</item>
         <item>ar</item>
         <item>en</item>
-        <item>app</item>
     </string-array>
     <string-array name="road_corner_entries">
         <item>@string/road_corner_top_right</item>

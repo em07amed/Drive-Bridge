@@ -71,7 +71,8 @@ object CrashAlert {
     }
 
     /** "Are you OK?" on the phone, with an "I'm OK" button. */
-    fun ask(ctx: Context) {
+    fun ask(context: Context) {
+        val ctx = AppSettings.localized(context)
         val m = channel(ctx) ?: return
         val ok = PendingIntent.getBroadcast(
             ctx, 0, Intent(ACTION_OK).setPackage(ctx.packageName),
@@ -134,7 +135,8 @@ object CrashAlert {
             .getOrNull()?.let { LatLon(it.latitude, it.longitude) }
     }
 
-    fun message(ctx: Context, at: LatLon?, test: Boolean): String {
+    fun message(context: Context, at: LatLon?, test: Boolean): String {
+        val ctx = AppSettings.localized(context)
         val time = SimpleDateFormat("h:mm a", Locale.US).format(Date())
         val where = (at ?: phoneLocation(ctx))?.let { String.format(Locale.US, "https://maps.google.com/?q=%.5f,%.5f", it.lat, it.lon) }
             ?: ctx.getString(R.string.crash_sms_no_location)
@@ -150,7 +152,8 @@ object CrashAlert {
     }
 
     /** No answer: "Send my location" (opens the ready message) and "Call" on the phone. */
-    fun needHelp(ctx: Context, at: LatLon?, test: Boolean = false) {
+    fun needHelp(context: Context, at: LatLon?, test: Boolean = false) {
+        val ctx = AppSettings.localized(context)
         val m = channel(ctx) ?: return
         val send = composeIntent(ctx, at, test) ?: return
         val number = AppSettings.crashContact(ctx).orEmpty()
