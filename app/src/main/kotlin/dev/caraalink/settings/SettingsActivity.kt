@@ -158,6 +158,8 @@ class SettingsActivity : AppCompatActivity() {
                     p.text?.takeIf { it.isNotBlank() } ?: getString(dev.caraalink.R.string.crash_contact_unset)
                 }
             }
+            // A position ready for the test message below.
+            dev.caraalink.road.CrashAlert.refreshLocation(ctx)
             findPreference<Preference>("crash_drill")?.setOnPreferenceClickListener {
                 if (!dev.caraalink.road.CrashAlert.ready(ctx)) {
                     android.widget.Toast.makeText(ctx, dev.caraalink.R.string.crash_contact_unset, android.widget.Toast.LENGTH_LONG).show()

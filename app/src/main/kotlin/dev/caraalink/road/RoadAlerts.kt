@@ -599,6 +599,7 @@ object RoadAlerts {
         }
         // Not driving: the same steps on the phone only (notification, countdown, help).
         val ctx = context.applicationContext
+        CrashAlert.refreshLocation(ctx)
         val mh = Handler(android.os.Looper.getMainLooper())
         mh.post {
             if (crashDeadline != 0L) return@post
@@ -628,6 +629,7 @@ object RoadAlerts {
         val ctx = app ?: return
         if (crashDeadline != 0L) return
         crashDeadline = now + CrashLogic.ANSWER_MS
+        CrashAlert.refreshLocation(ctx)
         logger?.log("crash: possible impact, asking")
         say(vs(R.string.crash_say_ask))
         CrashAlert.ask(ctx)

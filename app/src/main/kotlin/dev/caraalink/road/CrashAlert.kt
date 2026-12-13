@@ -97,9 +97,46 @@ object CrashAlert {
     }
 
     /** The message text: where the car is and when. */
+    /** A fix asked of the phone by [refreshLocation]; used when the drive gave none. */
+    @Volatile private var fresh: LatLon? = null
+
+    private fun canLocate(ctx: Context) =
+        androidx.core.content.ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.ACCESS_FINE_LOCATION) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED ||
+            androidx.core.content.ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.ACCESS_COARSE_LOCATION) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+
+    /** Asks the phone for a fresh position now, so it is ready when the message is written. */
+    @android.annotation.SuppressLint("MissingPermission")
+    fun refreshLocation(ctx: Context) {
+        if (!canLocate(ctx)) return
+        val lm = ctx.getSystemService(android.location.LocationManager::class.java) ?: return
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        val providers = buildList {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && lm.hasProvider(android.location.LocationManager.FUSED_PROVIDER)) add(android.location.LocationManager.FUSED_PROVIDER)
+            add(android.location.LocationManager.GPS_PROVIDER)
+            add(android.location.LocationManager.NETWORK_PROVIDER)
+        }.filter { runCatching { lm.isProviderEnabled(it) }.getOrDefault(false) }
+        for (p in providers) {
+            runCatching {
+                lm.getCurrentLocation(p, null, ctx.mainExecutor) { l -> if (l != null) fresh = LatLon(l.latitude, l.longitude) }
+            }
+        }
+    }
+
+    /** The phone's own idea of where it is: a fresh fix, else the newest one any provider remembers. */
+    @android.annotation.SuppressLint("MissingPermission")
+    fun phoneLocation(ctx: Context): LatLon? {
+        fresh?.let { return it }
+        if (!canLocate(ctx)) return null
+        val lm = ctx.getSystemService(android.location.LocationManager::class.java) ?: return null
+        return runCatching { lm.allProviders.mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }.maxByOrNull { it.time } }
+            .getOrNull()?.let { LatLon(it.latitude, it.longitude) }
+    }
+
     fun message(ctx: Context, at: LatLon?, test: Boolean): String {
         val time = SimpleDateFormat("h:mm a", Locale.US).format(Date())
-        val where = at?.let { String.format(Locale.US, "https://maps.google.com/?q=%.5f,%.5f", it.lat, it.lon) }
+        val where = (at ?: phoneLocation(ctx))?.let { String.format(Locale.US, "https://maps.google.com/?q=%.5f,%.5f", it.lat, it.lon) }
             ?: ctx.getString(R.string.crash_sms_no_location)
         return ctx.getString(if (test) R.string.crash_sms_test else R.string.crash_sms, time, where)
     }
