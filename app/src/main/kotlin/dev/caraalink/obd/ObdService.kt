@@ -1,0 +1,81 @@
+package dev.caraalink.obd
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.os.Build
+import android.os.IBinder
+import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
+import dev.caraalink.R
+
+/**
+ * OBD on the phone alone, without Android Auto: keeps [ObdLink] connected while the driver wants
+ * it, with a notification to stop it. Android Auto uses the same link, so both can run together;
+ * the adapter stays connected while either one needs it.
+ */
+class ObdService : Service() {
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_STOP) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE else 0
+        runCatching { ServiceCompat.startForeground(this, NOTE_ID, note(), type) }
+            .onFailure { stopSelf(); return START_NOT_STICKY }
+        running = true
+        ObdLink.start(this, null, ObdLink.User.PHONE)
+        return START_STICKY
+    }
+
+    override fun onDestroy() {
+        running = false
+        ObdLink.stop(ObdLink.User.PHONE)
+        super.onDestroy()
+    }
+
+    private fun note(): Notification {
+        val nm = getSystemService(NotificationManager::class.java)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            nm.createNotificationChannel(NotificationChannel(CHANNEL, getString(R.string.obd_phone_channel), NotificationManager.IMPORTANCE_LOW))
+        }
+        val open = PendingIntent.getActivity(
+            this, 0, Intent(this, ObdActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val stop = PendingIntent.getService(
+            this, 1, Intent(this, ObdService::class.java).setAction(ACTION_STOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        return NotificationCompat.Builder(this, CHANNEL)
+            .setSmallIcon(R.drawable.ic_stat_bridge)
+            .setContentTitle(getString(R.string.obd_phone_note_title))
+            .setContentText(getString(R.string.obd_phone_note_text))
+            .setContentIntent(open)
+            .addAction(0, getString(R.string.obd_phone_stop), stop)
+            .setOngoing(true)
+            .build()
+    }
+
+    companion object {
+        private const val CHANNEL = "obd_phone"
+        private const val NOTE_ID = 4207
+        private const val ACTION_STOP = "dev.caraalink.obd.STOP"
+
+        /** Whether OBD is on for the phone alone (not counting Android Auto). */
+        @Volatile var running = false
+            private set
+
+        fun start(ctx: Context) = ContextCompat.startForegroundService(ctx, Intent(ctx, ObdService::class.java))
+
+        fun stop(ctx: Context) { ctx.stopService(Intent(ctx, ObdService::class.java)) }
+    }
+}

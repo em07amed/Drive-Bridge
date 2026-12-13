@@ -349,9 +349,9 @@
     <string name="trip_d_cost">Cost</string>
     <string name="trip_d_egp">EGP</string>
     <string name="obd_live_title">OBD readings</string>
-    <string name="obd_live_summary">Every reading from the car, live (while Android Auto is on the car screen).</string>
+    <string name="obd_live_summary">Every reading from the car, live: with Android Auto, or on the phone alone.</string>
     <string name="obd_live_connected">Connected • the car supports %1$d readings</string>
-    <string name="obd_live_off">Not connected. Readings come while Android Auto is on the car screen.</string>
+    <string name="obd_live_off">Not connected. Start it on the phone with the button below, or start Android Auto on the car screen.</string>
     <string name="obd_l_coolant">Coolant</string>
     <string name="obd_l_battery">Battery</string>
     <string name="obd_l_rpm">RPM</string>
@@ -556,4 +556,9 @@
     <string name="car_rescan">📷 Scan the licence again</string>
     <string name="svc_oil_card">Oil change</string>
     <string name="license_limit">You\'ve reached today\'s scans. Try again tomorrow.</string>
+    <string name="obd_phone_start">Start OBD on the phone</string>
+    <string name="obd_phone_stop">Stop OBD</string>
+    <string name="obd_phone_channel">OBD on the phone</string>
+    <string name="obd_phone_note_title">OBD is on</string>
+    <string name="obd_phone_note_text">Reading the car without Android Auto. Tap to see the readings.</string>
 </resources>

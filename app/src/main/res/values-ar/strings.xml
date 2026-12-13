@@ -342,9 +342,9 @@
     <string name="trip_d_cost">التكلفة</string>
     <string name="trip_d_egp">ج</string>
     <string name="obd_live_title">قراءات OBD</string>
-    <string name="obd_live_summary">كل قراءات العربية لايف (وAndroid Auto شغال على شاشة العربية).</string>
+    <string name="obd_live_summary">كل قراءات العربية لايف: مع Android Auto، أو على الموبايل لوحده.</string>
     <string name="obd_live_connected">متوصل • العربية بتدعم %1$d قراءة</string>
-    <string name="obd_live_off">مش متوصل. القراءات بتيجي وAndroid Auto شغال على شاشة العربية.</string>
+    <string name="obd_live_off">مش متوصل. شغّله على الموبايل من الزرار تحت، أو شغّل Android Auto على شاشة العربية.</string>
     <string name="obd_l_coolant">حرارة الموتور</string>
     <string name="obd_l_battery">البطارية</string>
     <string name="obd_l_rpm">لفات الموتور</string>
@@ -549,4 +549,9 @@
     <string name="car_rescan">📷 امسح الرخصة تاني</string>
     <string name="svc_oil_card">تغيير الزيت</string>
     <string name="license_limit">خلصت محاولات المسح النهارده. جرّب بكره.</string>
+    <string name="obd_phone_start">شغّل الـ OBD على الموبايل</string>
+    <string name="obd_phone_stop">وقّف الـ OBD</string>
+    <string name="obd_phone_channel">الـ OBD على الموبايل</string>
+    <string name="obd_phone_note_title">الـ OBD شغال</string>
+    <string name="obd_phone_note_text">بيقرا العربية من غير Android Auto. دوس عشان تشوف القراءات.</string>
 </resources>

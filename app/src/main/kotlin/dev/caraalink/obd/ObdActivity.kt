@@ -43,8 +43,8 @@ import java.util.Locale
 
 /**
  * Every reading the OBD adapter gets from the car, live. While it is open, [ObdLink] reads all
- * the PIDs the car supports, not only the strip's. Readings come only while Android Auto is on
- * the car screen, as that is when the adapter is connected.
+ * the PIDs the car supports, not only the strip's. The adapter is connected while Android Auto is on
+ * the car screen, while the driver started it on the phone ([ObdService]), or both.
  */
 class ObdActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -236,6 +236,24 @@ private fun Readings() {
                     else -> stringResource(R.string.obd_live_off)
                 }
                 Text(status, color = if (reading.connected) Dash.Teal else Dash.Muted, style = MaterialTheme.typography.bodyMedium)
+                // OBD on the phone alone, without Android Auto (both can run together).
+                Spacer(Modifier.height(10.dp))
+                val ctx = androidx.compose.ui.platform.LocalContext.current
+                var phoneOn by remember { mutableStateOf(ObdService.running) }
+                LaunchedEffect(Unit) { while (true) { phoneOn = ObdService.running; delay(700) } }
+                if (phoneOn) {
+                    androidx.compose.material3.OutlinedButton(onClick = { ObdService.stop(ctx); phoneOn = false }) {
+                        Text(stringResource(R.string.obd_phone_stop))
+                    }
+                } else {
+                    androidx.compose.material3.Button(onClick = {
+                        if (!dev.caraalink.settings.AppSettings.obdEnabled(ctx) || dev.caraalink.settings.AppSettings.obdDevice(ctx).isNullOrBlank()) {
+                            android.widget.Toast.makeText(ctx, R.string.obd_problem_no_device, android.widget.Toast.LENGTH_LONG).show()
+                        } else {
+                            ObdService.start(ctx); phoneOn = true
+                        }
+                    }) { Text(stringResource(R.string.obd_phone_start)) }
+                }
             }
         }
         if (reading.connected || history.isNotEmpty()) item(span = { GridItemSpan(2) }) { LiveChart(history, reading) }

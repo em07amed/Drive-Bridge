@@ -76,23 +76,28 @@ object ObdLink {
     /** Result of the last clear: true done, false refused, null none yet. */
     @Volatile var clearResult: Boolean? = null
         private set
-    /** Android Auto is on the car screen (between start and stop), so a settings change can reconnect. */
-    @Volatile private var wanted = false
+    /** Who needs the adapter: Android Auto on the car screen, the phone alone, or both. */
+    enum class User { AA, PHONE }
+    private val users = java.util.EnumSet.noneOf(User::class.java)
+    /** Someone needs the adapter, so a settings change can reconnect. */
+    private val wanted: Boolean get() = users.isNotEmpty()
     @Volatile private var socket: BluetoothSocket? = null
     private var thread: Thread? = null
     private var logger: DiagnosticLogger? = null
 
     @Synchronized
-    fun start(context: Context, log: DiagnosticLogger?) {
-        wanted = true
-        logger = log
+    fun start(context: Context, log: DiagnosticLogger?, who: User = User.AA) {
+        users += who
+        if (log != null) logger = log
         launch(context.applicationContext)
     }
 
+    /** [who] no longer needs the adapter; it disconnects once nobody does. */
     @Synchronized
-    fun stop() {
-        wanted = false
-        halt()
+    fun stop(who: User = User.AA) {
+        users -= who
+        if (who == User.AA) logger = null
+        if (!wanted) halt()
     }
 
     /** Whether the adapter is talking to the car right now. */
